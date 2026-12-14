@@ -1,0 +1,5 @@
+{
+  "devDependencies": {
+    "fluent-svelte": "^1.6.0"
+  }
+}

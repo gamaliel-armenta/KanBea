@@ -1,0 +1,30 @@
+# Node / SvelteKit
+node_modules/
+frontend/.svelte-kit/
+frontend/build/
+frontend/.wrangler/
+frontend/.cloudflare/
+frontend/.vercel/
+frontend/.netlify/
+
+# .NET
+**/bin/
+**/obj/
+*.user
+.vs/
+
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Supabase CLI
+supabase/.branches/
+supabase/.temp/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,8 @@
+@host = http://localhost:5080
+
+### Health
+GET {{host}}/health
+
+### Perfil (requiere un access token de Supabase)
+GET {{host}}/api/me
+Authorization: Bearer {{token}}
