@@ -19,21 +19,20 @@
 </script>
 
 <svelte:head>
-	<title>Feedback SBI · FlowDesk</title>
+	<title>Feedback SBI · KanBea</title>
 </svelte:head>
 
-<section class="space-y-6">
-	<header class="card border border-base-300 bg-neutral text-neutral-content shadow-sm">
+<section class="space-y-4">
+<header class="atlas-hero card">
 		<div class="card-body gap-3 p-6 sm:p-8">
 			<div class="flex flex-wrap items-start justify-between gap-3">
 				<div>
-					<span class="badge badge-sm border-white/15 bg-white/10 text-neutral-content/75">FASE 5 · FEEDBACK</span>
-					<h1 class="mt-3 font-display text-3xl leading-tight sm:text-4xl" title="Feedback privado con estructura Situación, Conducta e Impacto">Feedback SBI</h1>
-					<p class="mt-2 max-w-2xl text-sm text-neutral-content/70">
+							<h1 class="font-display text-3xl leading-tight sm:text-4xl">Feedback SBI</h1>
+					<p class="mt-2 max-w-2xl text-sm text-base-content/70">
 						Situación, conducta e impacto. Privado entre emisor y receptor; ni el patrón puede leerlo.
 					</p>
 				</div>
-				<span class="badge badge-outline border-white/20 text-neutral-content/70">
+					<span class="badge badge-outline border-base-300 text-base-content/75">
 					<LockSimpleIcon size={13} />
 					Privado
 				</span>
@@ -67,15 +66,15 @@
 		<section class="card border border-base-300 bg-base-100 shadow-sm" aria-labelledby="feedback-form-title">
 			<div class="card-body gap-4 p-5">
 				<div>
-					<h2 id="feedback-form-title" class="font-display text-xl" title="Hechos concretos y observables, no etiquetas">Enviar feedback</h2>
-					<p class="mt-1 text-sm text-base-content/60">
+					<h2 id="feedback-form-title" class="font-display text-xl">Enviar feedback</h2>
+					<p class="mt-1 text-sm text-base-content/70">
 						Hechos concretos, sin etiquetas. Si no puedes describir la conducta observable, todavía no es feedback.
 					</p>
 				</div>
 
 				<form method="POST" action="?/create" class="grid gap-4">
 					<label class="form-control w-full sm:max-w-sm">
-						<span class="label-text mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-base-content/55">Para</span>
+						<span class="label-text mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-base-content/70">Para</span>
 						<select name="to_id" class="select select-bordered w-full border-base-300 bg-base-100" required>
 							<option value="">Elige a una persona</option>
 							{#each recipients as profile}
@@ -86,7 +85,7 @@
 
 					<div class="grid gap-4 lg:grid-cols-3">
 						<label class="form-control w-full">
-							<span class="label-text mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-base-content/55">
+							<span class="label-text mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-base-content/70">
 								Situación
 							</span>
 							<textarea
@@ -98,7 +97,7 @@
 							></textarea>
 						</label>
 						<label class="form-control w-full">
-							<span class="label-text mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-base-content/55">
+							<span class="label-text mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-base-content/70">
 								Conducta
 							</span>
 							<textarea
@@ -110,7 +109,7 @@
 							></textarea>
 						</label>
 						<label class="form-control w-full">
-							<span class="label-text mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-base-content/55">
+							<span class="label-text mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-base-content/70">
 								Impacto
 							</span>
 							<textarea
@@ -124,7 +123,7 @@
 					</div>
 
 					<div class="flex justify-end">
-						<button class="btn btn-accent" type="submit">
+						<button class="btn btn-primary" type="submit">
 							<PaperPlaneRightIcon size={16} weight="bold" />
 							Guardar feedback
 						</button>
@@ -138,34 +137,34 @@
 		<section class="card border border-base-300 bg-base-100 shadow-sm" aria-labelledby="received-title">
 			<div class="card-body gap-3 p-5">
 				<div class="flex items-center justify-between gap-2">
-					<h2 id="received-title" class="flex items-center gap-2 font-display text-xl" title="Solo tú y la persona que lo envió pueden leerlo">
+					<h2 id="received-title" class="flex items-center gap-2 font-display text-xl">
 						<ChatTextIcon size={18} />
 						Recibido
 					</h2>
-					<span class="badge badge-outline border-base-300 text-base-content/60">{data.received.length}</span>
+					<span class="badge badge-outline border-base-300 text-base-content/70">{data.received.length}</span>
 				</div>
 
 				{#if data.received.length === 0}
-					<p class="text-sm text-base-content/55">Nada recibido todavía.</p>
+					<p class="text-sm text-base-content/70">Nada recibido todavía.</p>
 				{:else}
 					<ul class="space-y-3">
 						{#each data.received as item (item.id)}
 							<li class="rounded-2xl border border-base-300 bg-base-200/35 p-4">
 								<div class="flex flex-wrap items-center justify-between gap-2">
 									<p class="text-sm font-semibold">De {item.from_name}</p>
-									<time class="text-xs text-base-content/45" datetime={item.date}>{dateLabel(item.date)}</time>
+									<time class="text-xs text-base-content/70" datetime={item.date}>{dateLabel(item.date)}</time>
 								</div>
 								<dl class="mt-3 space-y-2 text-sm">
 									<div>
-										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">Situación</dt>
+										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/70">Situación</dt>
 										<dd class="mt-0.5 text-base-content/80">{item.situation}</dd>
 									</div>
 									<div>
-										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">Conducta</dt>
+										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/70">Conducta</dt>
 										<dd class="mt-0.5 text-base-content/80">{item.behavior}</dd>
 									</div>
 									<div>
-										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">Impacto</dt>
+										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/70">Impacto</dt>
 										<dd class="mt-0.5 text-base-content/80">{item.impact}</dd>
 									</div>
 								</dl>
@@ -183,30 +182,30 @@
 						<PaperPlaneRightIcon size={18} />
 						Enviado
 					</h2>
-					<span class="badge badge-outline border-base-300 text-base-content/60">{data.sent.length}</span>
+					<span class="badge badge-outline border-base-300 text-base-content/70">{data.sent.length}</span>
 				</div>
 
 				{#if data.sent.length === 0}
-					<p class="text-sm text-base-content/55">Aún no has enviado feedback.</p>
+					<p class="text-sm text-base-content/70">Aún no has enviado feedback.</p>
 				{:else}
 					<ul class="space-y-3">
 						{#each data.sent as item (item.id)}
 							<li class="rounded-2xl border border-base-300 bg-base-200/35 p-4">
 								<div class="flex flex-wrap items-center justify-between gap-2">
 									<p class="text-sm font-semibold">Para {item.to_name}</p>
-									<time class="text-xs text-base-content/45" datetime={item.date}>{dateLabel(item.date)}</time>
+									<time class="text-xs text-base-content/70" datetime={item.date}>{dateLabel(item.date)}</time>
 								</div>
 								<dl class="mt-3 space-y-2 text-sm">
 									<div>
-										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">Situación</dt>
+										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/70">Situación</dt>
 										<dd class="mt-0.5 text-base-content/80">{item.situation}</dd>
 									</div>
 									<div>
-										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">Conducta</dt>
+										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/70">Conducta</dt>
 										<dd class="mt-0.5 text-base-content/80">{item.behavior}</dd>
 									</div>
 									<div>
-										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">Impacto</dt>
+										<dt class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/70">Impacto</dt>
 										<dd class="mt-0.5 text-base-content/80">{item.impact}</dd>
 									</div>
 								</dl>

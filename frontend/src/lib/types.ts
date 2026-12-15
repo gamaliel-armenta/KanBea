@@ -1,6 +1,7 @@
 export type Role = 'lead' | 'desarrollador' | 'practicante' | 'patron';
 
 export type TaskStatus = 'backlog' | 'ready' | 'in_progress' | 'blocked' | 'in_review' | 'done';
+export type BoardColumnId = TaskStatus | 'pending';
 
 export type TaskSize = 'S' | 'M' | 'L';
 
@@ -56,6 +57,7 @@ export interface Task {
 	blocked_since: string | null;
 	pr_url: string | null;
 	evidence: string | null;
+	pending: boolean;
 	created_at: string;
 	moved_at: string;
 	done_at: string | null;

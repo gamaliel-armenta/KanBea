@@ -23,14 +23,14 @@
 				html = DOMPurify.sanitize(rendered);
 				ready = true;
 			} catch {
-				if (version === renderVersion) html = '<p class="text-warning">No pudimos mostrar este contenido.</p>';
+				if (version === renderVersion) html = '<p class="text-error">No pudimos mostrar este contenido.</p>';
 			}
 		})();
 	});
 </script>
 
 {#if !ready}
-	<p class="px-4 py-6 text-xs text-base-content/45">Generando vista previa…</p>
+	<p class="px-4 py-6 text-xs text-base-content/70">Generando vista previa…</p>
 {:else}
 	<div class="prose-flow px-4 py-4">{@html html}</div>
 {/if}

@@ -54,35 +54,26 @@
 </script>
 
 <svelte:head>
-	<title>Documentación · FlowDesk</title>
+	<title>Documentación · KanBea</title>
 </svelte:head>
 
-<div class="mx-auto w-full max-w-[88rem] animate-rise">
+<div class="mx-auto w-full max-w-[110rem] animate-rise">
 	<header
-		class="relative mb-4 overflow-hidden rounded-2xl border border-white/10 bg-neutral px-5 py-5 text-neutral-content shadow-xl shadow-primary/10 sm:px-6"
+		class="atlas-hero relative mb-4 px-5 py-5 sm:px-6"
 	>
-		<div
-			class="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-secondary/35 blur-3xl"
-			aria-hidden="true"
-		></div>
 		<div class="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 			<div class="max-w-2xl">
-				<span
-					class="badge badge-sm border-white/15 bg-white/5 text-[10px] uppercase tracking-[0.16em] text-neutral-content/70"
-				>
-					DOC · memoria del equipo
-				</span>
-				<h1 class="mt-2 font-display text-3xl leading-none tracking-tight sm:text-4xl" title="Memoria del equipo: ADR, runbooks, charter, decisiones y riesgos">
+				<h1 class="font-display text-3xl leading-none tracking-tight sm:text-4xl">
 					Documentación
 				</h1>
-				<p class="mt-2 max-w-xl text-[13px] leading-relaxed text-neutral-content/65">
+				<p class="mt-2 max-w-xl text-[13px] leading-relaxed text-base-content/70">
 					ADR, runbooks, charter, decisiones y riesgos. Markdown simple, sin WYSIWYG.
 				</p>
 			</div>
 			<div class="flex flex-wrap items-center gap-2">
 				<button
 					type="button"
-					class="btn btn-ghost border-white/15 text-neutral-content/80 hover:bg-white/10 hover:text-neutral-content"
+					class="btn btn-ghost border-base-300"
 					onclick={() => void refresh()}
 					disabled={refreshing}
 					aria-label="Actualizar documentación"
@@ -91,7 +82,7 @@
 					Actualizar
 				</button>
 				{#if canEdit}
-					<a href="/docs/new" class="btn btn-accent gap-1.5">
+					<a href="/docs/new" class="btn btn-primary gap-1.5">
 						<PlusIcon size={16} weight="bold" />
 						Nuevo documento
 					</a>
@@ -111,24 +102,18 @@
 		</div>
 	{/if}
 
-	<div class="mb-4 grid gap-3 sm:grid-cols-3">
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
-			<div class="card-body gap-1 p-4">
-				<p class="text-[10px] uppercase tracking-[0.16em] text-base-content/55">Activos</p>
+	<div class="mb-4 grid gap-0 overflow-hidden rounded-2xl border border-base-300 bg-base-100 sm:grid-cols-3 sm:divide-x sm:divide-base-300">
+		<div class="p-4">
+				<p class="text-[10px] uppercase tracking-[0.16em] text-base-content/70">Activos</p>
 				<p class="mt-1 font-display text-2xl">{counts.active}</p>
-			</div>
 		</div>
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
-			<div class="card-body gap-1 p-4">
-				<p class="text-[10px] uppercase tracking-[0.16em] text-base-content/55">Borradores</p>
+		<div class="p-4">
+				<p class="text-[10px] uppercase tracking-[0.16em] text-base-content/70">Borradores</p>
 				<p class="mt-1 font-display text-2xl">{counts.draft}</p>
-			</div>
 		</div>
-		<div class="card border border-base-300 bg-base-100 shadow-sm">
-			<div class="card-body gap-1 p-4">
-				<p class="text-[10px] uppercase tracking-[0.16em] text-base-content/55">Archivados</p>
+		<div class="p-4">
+				<p class="text-[10px] uppercase tracking-[0.16em] text-base-content/70">Archivados</p>
 				<p class="mt-1 font-display text-2xl">{counts.archived}</p>
-			</div>
 		</div>
 	</div>
 
@@ -136,15 +121,15 @@
 		<div class="card-body grid gap-2 p-3 lg:grid-cols-[1fr_12rem_12rem]">
 		<label class="relative block">
 			<span class="sr-only">Buscar documento</span>
-			<MagnifyingGlassIcon size={16} class="pointer-events-none absolute left-3 top-3 text-base-content/40" />
+			<MagnifyingGlassIcon size={16} class="pointer-events-none absolute left-3 top-3 text-base-content/70" />
 			<input
 				bind:value={query}
 				class="input input-bordered h-10 w-full bg-base-100 pl-9 text-sm"
-				placeholder="Buscar por código, título o contenido…"
+				placeholder="Buscar por código, título o contenido⬦"
 			/>
 		</label>
 		<label class="block">
-			<span class="sr-only">Tipo</span>
+			<span class="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-base-content/70">Tipo</span>
 			<select bind:value={typeFilter} class="select select-bordered h-10 w-full bg-base-100 text-sm">
 				<option value="all">Todos los tipos</option>
 				{#each DOC_TYPES as type (type)}
@@ -153,7 +138,7 @@
 			</select>
 		</label>
 		<label class="block">
-			<span class="sr-only">Estado</span>
+			<span class="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-base-content/70">Estado</span>
 			<select bind:value={statusFilter} class="select select-bordered h-10 w-full bg-base-100 text-sm">
 				<option value="all">Todos los estados</option>
 				<option value="draft">Borrador</option>
@@ -196,10 +181,10 @@
 						<h2 class="line-clamp-2 font-display text-lg leading-tight text-base-content group-hover:text-primary">
 							{doc.title}
 						</h2>
-						<p class="line-clamp-2 text-[11px] leading-relaxed text-base-content/55">
+						<p class="line-clamp-2 text-[11px] leading-relaxed text-base-content/70">
 							{doc.body_md.replace(/[#>*_`-]/g, ' ').replace(/\s+/g, ' ').trim() || 'Sin contenido todavía.'}
 						</p>
-						<div class="mt-1 flex items-center justify-between text-[10px] text-base-content/50">
+						<div class="mt-1 flex items-center justify-between text-[10px] text-base-content/70">
 							<span class="flex items-center gap-1">
 								<FileTextIcon size={12} />
 								{doc.owner_name}
@@ -215,7 +200,7 @@
 		</div>
 	{/if}
 
-	<p class="mt-4 flex items-center gap-1.5 text-[11px] text-base-content/45">
+	<p class="mt-4 flex items-center gap-1.5 text-[11px] text-base-content/70">
 		<FunnelIcon size={12} />
 		{filtered.length} de {data.documents.length} documentos
 	</p>

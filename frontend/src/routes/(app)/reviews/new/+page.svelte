@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
 	import { goto } from '$app/navigation';
 	import type { PageData } from './$types';
 	import { ArrowLeftIcon, GitPullRequestIcon, ListChecksIcon } from 'phosphor-svelte';
@@ -73,7 +73,7 @@
 </script>
 
 <svelte:head>
-	<title>Nueva revisión · FlowDesk</title>
+	<title>Nueva revisión · KanBea</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-4xl animate-rise">
@@ -85,7 +85,7 @@
 	<header class="mb-4 rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm">
 		<span class="badge badge-sm border-base-300 bg-base-200/60 font-mono text-[10px]">RXP</span>
 		<h1 class="mt-2 font-display text-3xl tracking-tight">Nueva revisión por par</h1>
-		<p class="mt-1 max-w-2xl text-sm leading-relaxed text-base-content/60">
+		<p class="mt-1 max-w-2xl text-sm leading-relaxed text-base-content/70">
 			Elige el artefacto y el checklist. El código RXP se asigna al guardar.
 		</p>
 	</header>
@@ -128,7 +128,7 @@
 						{/each}
 					</select>
 					{#if reviewerOptions.length === 0}
-						<span class="mt-1 block text-[11px] text-warning">
+						<span class="mt-1 block text-[11px] text-base-content/70">
 							Necesitas al menos otra cuenta del equipo para revisar.
 						</span>
 					{/if}
@@ -141,7 +141,7 @@
 							<option value={template.id}>{template.label}</option>
 						{/each}
 					</select>
-					<span class="mt-1 block text-[11px] text-base-content/55">{selectedTemplate.description}</span>
+					<span class="mt-1 block text-[11px] text-base-content/70">{selectedTemplate.description}</span>
 				</label>
 
 				<label class="block">
@@ -160,7 +160,7 @@
 					<input
 						bind:value={prUrl}
 						class="input input-bordered w-full bg-base-100"
-						placeholder="https://github.com/…"
+						placeholder="https://github.com/⬦"
 					/>
 				</label>
 
@@ -170,7 +170,7 @@
 						bind:value={notes}
 						rows={3}
 						class="textarea textarea-bordered w-full bg-base-100 leading-relaxed"
-						placeholder="Contexto, riesgos o dónde mirar primero…"
+						placeholder="Contexto, riesgos o dónde mirar primero⬦"
 					></textarea>
 				</label>
 			</div>
@@ -184,7 +184,7 @@
 					</span>
 					<div>
 						<h2 class="text-sm font-semibold">Checklist incluido</h2>
-						<p class="text-[11px] text-base-content/55">
+						<p class="text-[11px] text-base-content/70">
 							{checklist.length} puntos · se pueden marcar después
 						</p>
 					</div>
@@ -196,13 +196,13 @@
 			<ul class="mt-3 grid gap-1.5 text-xs text-base-content/70 sm:grid-cols-2">
 				{#each checklist as item (item.id)}
 					<li class="flex items-start gap-2 rounded-lg bg-base-200/40 px-2.5 py-1.5">
-						<GitPullRequestIcon size={13} class="mt-0.5 shrink-0 text-base-content/40" />
+						<GitPullRequestIcon size={13} class="mt-0.5 shrink-0 text-base-content/70" />
 						<span>{item.label}</span>
 					</li>
 				{/each}
 			</ul>
 			{#if session.profile?.role === 'patron'}
-				<p class="mt-3 text-xs text-warning">El rol patrón no puede crear revisiones.</p>
+				<p class="mt-3 text-xs text-base-content/70">El rol patrón no puede crear revisiones.</p>
 			{/if}
 		</section>
 
@@ -214,7 +214,7 @@
 				disabled={saving || reviewerOptions.length === 0 || session.profile?.role === 'patron'}
 			>
 				{#if saving}<span class="loading loading-spinner loading-xs"></span>{/if}
-				{saving ? 'Creando…' : 'Crear revisión'}
+				{saving ? 'Creando⬦' : 'Crear revisión'}
 			</button>
 		</div>
 	</form>

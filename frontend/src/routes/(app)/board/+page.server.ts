@@ -2,7 +2,7 @@ import type { PageServerLoad } from './$types';
 import type { Profile, Task } from '#lib/types';
 
 const TASK_COLUMNS =
-	'id, code, title, description, status, owner_id, kind, size, due_date, started_at, blocked_reason, blocked_since, pr_url, evidence, created_at, moved_at, done_at, archived_at';
+	'id, code, title, description, status, owner_id, kind, size, due_date, started_at, blocked_reason, blocked_since, pr_url, evidence, pending, created_at, moved_at, done_at, archived_at';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const [tasksResult, profilesResult, charterResult] = await Promise.all([

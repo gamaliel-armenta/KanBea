@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
 	interface Props {
 		size?: number;
 		mood?: 'calm' | 'happy' | 'thinking';
@@ -14,7 +14,7 @@
 	height={size}
 	viewBox="0 0 96 96"
 	role="img"
-	aria-label="Flo, la mascota de FlowDesk"
+	aria-label="Flo, la mascota de KanBea"
 >
 	<ellipse cx="48" cy="87" rx="25" ry="4" fill="currentColor" opacity="0.1" />
 	<path

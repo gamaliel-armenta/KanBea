@@ -23,7 +23,7 @@
 			<div class="alert alert-warning items-start gap-3 border-warning/30 bg-warning/10 text-base-content shadow-sm">
 				<Mascot size={42} mood="thinking" />
 				<div>
-					<p class="font-semibold text-warning">No pudimos cargar tu perfil</p>
+					<p class="font-semibold text-base-content">No pudimos cargar tu perfil</p>
 					<p class="mt-1 text-sm text-base-content/70">{session.error}</p>
 				</div>
 				<button

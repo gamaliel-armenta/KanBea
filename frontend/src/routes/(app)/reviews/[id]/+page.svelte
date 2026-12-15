@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import type { PageData } from './$types';
 	import {
@@ -87,7 +87,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.review.code} · Revisión · FlowDesk</title>
+	<title>{data.review.code} · Revisión · KanBea</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-5xl animate-rise">
@@ -114,7 +114,7 @@
 				<h1 class="mt-2 font-display text-3xl tracking-tight">
 					{artifactName || data.task?.title || 'Revisión por par'}
 				</h1>
-				<p class="mt-1 text-xs text-base-content/55">
+				<p class="mt-1 text-xs text-base-content/70">
 					{template.label} · revisa {data.reviewerName} · pide {data.requesterName}
 					{#if data.task}· <a class="link link-hover text-primary" href="/board">{data.task.code}</a>{/if}
 				</p>
@@ -123,7 +123,7 @@
 				{#if canEdit}
 					<button type="button" class="btn btn-sm btn-ghost" onclick={() => void persist()} disabled={saving}>
 						{#if saving}<span class="loading loading-spinner loading-xs"></span>{/if}
-						{saving ? 'Guardando…' : 'Guardar'}
+						{saving ? 'Guardando⬦' : 'Guardar'}
 					</button>
 					<button type="button" class="btn btn-sm btn-success gap-1" onclick={() => void accept()} disabled={saving}>
 						<CheckCircleIcon size={15} weight="fill" />
@@ -151,7 +151,7 @@
 			<header class="flex flex-wrap items-center justify-between gap-2 border-b border-base-200 px-4 py-3">
 				<div>
 					<h2 class="text-sm font-semibold">Checklist de revisión</h2>
-					<p class="text-[11px] text-base-content/55">
+					<p class="text-[11px] text-base-content/70">
 						{progress.done}/{progress.total} puntos evaluados · {progress.pct}%
 					</p>
 				</div>
@@ -170,7 +170,7 @@
 				{#each items as item, index (item.id)}
 					<li class="px-4 py-3">
 						<div class="flex items-start gap-3">
-							<span class="mt-0.5 font-mono text-[10px] text-base-content/35">{String(index + 1).padStart(2, '0')}</span>
+							<span class="mt-0.5 font-mono text-[10px] text-base-content/70">{String(index + 1).padStart(2, '0')}</span>
 							<div class="min-w-0 flex-1">
 								<p class="text-[13px] leading-snug text-base-content/85">{item.label}</p>
 								<div class="mt-2 flex flex-wrap items-center gap-1.5">
@@ -236,7 +236,7 @@
 					</label>
 				</div>
 				{#if data.review.completed_at}
-					<p class="mt-3 text-[11px] text-base-content/55">
+					<p class="mt-3 text-[11px] text-base-content/70">
 						Completada: {new Date(data.review.completed_at).toLocaleString('es-MX')}
 					</p>
 				{/if}
@@ -251,10 +251,10 @@
 					bind:value={notes}
 					rows={6}
 					class="textarea textarea-bordered mt-2 w-full bg-base-100 text-xs leading-relaxed"
-					placeholder="Hallazgos, acuerdos o siguiente paso…"
+					placeholder="Hallazgos, acuerdos o siguiente paso⬦"
 					disabled={!canEdit}
 				></textarea>
-				<p class="mt-2 flex items-start gap-1.5 text-[10px] leading-relaxed text-base-content/45">
+				<p class="mt-2 flex items-start gap-1.5 text-[10px] leading-relaxed text-base-content/70">
 					<InfoIcon size={12} class="mt-0.5 shrink-0" />
 					Las notas no se muestran al patrón. El PR y el código se revisan en GitHub.
 				</p>

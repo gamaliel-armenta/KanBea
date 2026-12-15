@@ -3,12 +3,13 @@
 		CheckCircleIcon,
 		CircleNotchIcon,
 		ClockIcon,
+		HourglassIcon,
 		ListChecksIcon,
 		TrayIcon,
 		WarningIcon
 	} from 'phosphor-svelte';
 	import TaskCard from '#lib/components/TaskCard.svelte';
-	import type { Task, TaskStatus } from '#lib/types';
+	import type { BoardColumnId, Task } from '#lib/types';
 
 	let {
 		title,
@@ -28,7 +29,7 @@
 	}: {
 		title: string;
 		hint: string;
-		status: TaskStatus;
+		status: BoardColumnId;
 		tasks: Task[];
 		accent: string;
 		ownerName: (ownerId: string | null) => string | null;
@@ -37,7 +38,7 @@
 		canEdit?: boolean;
 		busyId?: string | null;
 		onOpen: (task: Task) => void;
-		onDrop: (taskId: string, status: TaskStatus) => void;
+		onDrop: (taskId: string, status: BoardColumnId) => void;
 		onDragStart: (taskId: string) => void;
 		onDragEnd: () => void;
 	} = $props();
@@ -45,7 +46,9 @@
 	let dragOver = $state(false);
 
 	const Icon = $derived(
-		status === 'backlog'
+		status === 'pending'
+			? HourglassIcon
+			: status === 'backlog'
 			? TrayIcon
 			: status === 'ready'
 				? ListChecksIcon
@@ -76,7 +79,7 @@
 <section
 	class="flex min-h-0 min-w-0 flex-col rounded-2xl border-4 bg-base-200/45 transition-all duration-300 ease-in-out {dragOver
 		? 'border-dashed border-primary bg-primary/5'
-		: 'border-transparent'}"
+		: 'border-base-300'}"
 	aria-label={`Columna ${title}`}
 	ondragover={handleDragOver}
 	ondragleave={() => (dragOver = false)}
@@ -95,7 +98,7 @@
 						{tasks.length}{limit ? `/${limit}` : ''}
 					</span>
 				</div>
-				<p class="mt-0.5 truncate text-[10px] text-base-content/55">{hint}</p>
+				<p class="mt-0.5 truncate text-[10px] text-base-content/70">{hint}</p>
 			</div>
 		</div>
 	</header>
@@ -103,7 +106,7 @@
 	<div class="stagger flex max-h-[calc(100dvh-23rem)] flex-1 flex-col gap-2 overflow-y-auto p-2">
 		{#if tasks.length === 0}
 			<p
-				class="grid min-h-24 place-items-center rounded-xl border-2 border-dashed border-base-300 px-2 py-6 text-center text-[11px] text-base-content/50"
+				class="grid min-h-24 place-items-center rounded-xl border-2 border-dashed border-base-300 px-2 py-6 text-center text-[11px] text-base-content/70"
 			>
 				Sin tarjetas
 			</p>

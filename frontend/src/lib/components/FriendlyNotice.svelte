@@ -22,7 +22,10 @@
 	);
 </script>
 
-<div role="status" class={`alert ${toneClass} items-start gap-3 text-sm ${compact ? 'alert-sm' : ''}`}>
+<div
+	role={tone === 'warning' ? 'alert' : 'status'}
+	class={`alert ${toneClass} items-start gap-3 text-sm ${compact ? 'alert-sm' : ''}`}
+>
 	{#if !compact}
 		<Mascot size={42} mood="thinking" class="mt-0.5 text-base-content" />
 	{/if}

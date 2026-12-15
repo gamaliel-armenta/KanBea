@@ -4,9 +4,21 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
-		<meta name="theme-color" content="#18314f" />
-		<meta name="description" content="FlowDesk: tablero, revisiones y acuerdos del equipo." />
+		<meta name="theme-color" content="#89023e" />
+		<meta name="description" content="KanBea: control de solicitudes, tablero, revisiones, documentación y acuerdos del equipo." />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
+		<script>
+			(() => {
+				try {
+					const saved = localStorage.getItem('flowdesk-theme');
+					if (saved === 'flowdesk-dark' || saved === 'flowdesk') {
+						document.documentElement.dataset.theme = saved;
+					}
+				} catch {
+					/* Sin almacenamiento: se queda el tema claro por defecto. */
+				}
+			})();
+		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 		<link

@@ -154,35 +154,31 @@
 </script>
 
 <svelte:head>
-	<title>{meta.label} · FlowDesk</title>
+	<title>{meta.label} · KanBea</title>
 </svelte:head>
 
-<div class="mx-auto w-full max-w-[96rem] space-y-4 animate-rise">
-	<header class="card border-4 border-base-300 bg-neutral text-neutral-content shadow-sm" title={`Módulo de ${meta.label.toLowerCase()} del proyecto`}>
+<div class="mx-auto w-full max-w-[110rem] space-y-4 animate-rise">
+<header class="atlas-hero card">
 		<div class="card-body gap-4 p-5 sm:p-7">
 			<div class="flex flex-wrap items-start justify-between gap-4">
 				<div class="flex items-start gap-3">
-					<Mascot size={54} mood="happy" class="mt-1 hidden text-neutral-content sm:block" />
+						<Mascot size={54} mood="happy" class="mt-1 hidden sm:block" />
 					<div>
-						<span class="badge badge-sm border-white/15 bg-white/10 text-neutral-content/75" title="Área del proyecto a la que pertenece este módulo">
-							PROYECTO · {meta.table.toUpperCase()}
-						</span>
-						<h1 class="mt-3 font-display text-3xl leading-tight sm:text-4xl" title={meta.description}>{meta.label}</h1>
-						<p class="mt-2 max-w-2xl text-sm text-neutral-content/70">{meta.description}</p>
+						<h1 class="font-display text-3xl leading-tight sm:text-4xl">{meta.label}</h1>
+						<p class="mt-2 max-w-2xl text-sm text-base-content/70">{meta.description}</p>
 					</div>
 				</div>
 				<div class="flex flex-wrap items-center gap-2">
 					<button
 						type="button"
-						class="btn btn-ghost border-white/15 text-neutral-content/80 hover:bg-white/10 hover:text-neutral-content"
-						title="Actualizar el módulo y traer los últimos cambios"
+						class="btn btn-ghost border-base-300"
 						onclick={() => void invalidateAll()}
 					>
 						<ArrowClockwiseIcon size={16} />
 						Actualizar
 					</button>
 					{#if canEdit}
-						<button type="button" class="btn btn-accent gap-1.5" title={`Crear un ${meta.singular} nuevo`} onclick={openCreate}>
+						<button type="button" class="btn btn-primary gap-1.5" onclick={openCreate}>
 							<PlusIcon size={16} weight="bold" />
 							Nuevo {meta.singular}
 						</button>
@@ -194,7 +190,7 @@
 
 	<div class="flex flex-wrap items-center gap-2">
 		<ProjectTabs active={module} />
-		<span class="badge badge-outline border-base-300 text-base-content/65" title="Registros visibles con los filtros actuales">
+		<span class="badge badge-outline border-base-300 text-base-content/65">
 			{filtered.length} de {items.length}
 		</span>
 	</div>
@@ -214,11 +210,11 @@
 	<div class="card border-4 border-base-300 bg-base-100 shadow-sm">
 		<div class="card-body gap-4 p-4 sm:p-5">
 			<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-				<label class="input input-bordered input-sm flex flex-1 items-center gap-2" title="Busca por código, título o contenido">
-					<span class="text-base-content/45">Buscar</span>
-					<input type="search" class="grow" placeholder="Código, título, contenido…" bind:value={search} />
+				<label class="input input-bordered input-sm flex flex-1 items-center gap-2">
+					<span class="text-base-content/70">Buscar</span>
+					<input type="search" class="grow" placeholder="Código, título, contenidoâ¬¦" bind:value={search} />
 				</label>
-				<select class="select select-bordered select-sm w-full sm:w-48" bind:value={statusFilter} aria-label="Filtrar por estado" title="Filtra los registros por su estado">
+				<select class="select select-bordered select-sm w-full sm:w-48" bind:value={statusFilter} aria-label="Filtrar por estado">
 					<option value="all">Todos los estados</option>
 					{#each statusOptions[module] as option}
 						<option value={option.value}>{option.label}</option>
@@ -230,13 +226,13 @@
 				<div class="flex flex-col items-center rounded-xl border border-dashed border-base-300 px-4 py-10 text-center">
 					<Mascot size={64} mood="thinking" class="text-base-content" />
 					<p class="mt-2 font-display text-xl text-base-content/70">Sin registros por aquí</p>
-					<p class="mt-1 max-w-md text-sm text-base-content/50">
+					<p class="mt-1 max-w-md text-sm text-base-content/70">
 						{items.length === 0
 							? `Aún no hay ${meta.label.toLowerCase()}. Cuando escribas el primero, aparecerá aquí.`
 							: 'Ningún registro coincide con el filtro. Prueba con otra búsqueda o cambia el estado.'}
 					</p>
 					{#if canEdit && items.length === 0}
-						<button type="button" class="btn btn-primary btn-sm mt-4" title={`Crear el primer ${meta.singular}`} onclick={openCreate}>
+						<button type="button" class="btn btn-primary btn-sm mt-4" onclick={openCreate}>
 							<PlusIcon size={15} />
 							Crear {meta.singular}
 						</button>
@@ -245,19 +241,19 @@
 			{:else}
 				<div class="grid gap-3 lg:grid-cols-2">
 					{#each filtered as item (item.id)}
-						<article class="card border-4 border-base-300 bg-base-100 shadow-sm" title={`${item.code ?? ''} · ${item.title ?? ''}`}>
+						<article class="card border-4 border-base-300 bg-base-100 shadow-sm">
 							<div class="card-body gap-2 p-4">
 								<div class="flex flex-wrap items-start justify-between gap-2">
 									<div class="flex flex-wrap items-center gap-2">
-										<span class="badge badge-sm border-base-300 bg-base-200 font-mono text-[10px] text-base-content/70" title="Código del registro">{item.code}</span>
-										<span class="badge badge-sm border-base-300 bg-base-100 text-base-content/70" title="Estado actual">{statusLabel(item.status)}</span>
+										<span class="badge badge-sm border-base-300 bg-base-200 font-mono text-[10px] text-base-content/70">{item.code}</span>
+										<span class="badge badge-sm border-base-300 bg-base-100 text-base-content/70">{statusLabel(item.status)}</span>
 										{#if module === 'risks'}
-											<span class="badge badge-sm {riskPriorityClass(item.priority)}" title="Prioridad según probabilidad e impacto">{item.priority}</span>
+											<span class="badge badge-sm {riskPriorityClass(item.priority)}">{item.priority}</span>
 										{/if}
 									</div>
 									{#if canEdit}
 										<div class="flex items-center gap-1">
-											<button type="button" class="btn btn-ghost btn-xs gap-1 text-primary" title={`Editar ${meta.singular}`} onclick={() => openEdit(item)}>
+											<button type="button" class="btn btn-ghost btn-xs gap-1 text-primary" onclick={() => openEdit(item)}>
 												<PencilSimpleIcon size={13} />
 												Editar
 											</button>
@@ -271,7 +267,7 @@
 													}}
 												>
 													<input type="hidden" name="id" value={item.id} />
-													<button type="submit" class="btn btn-ghost btn-xs gap-1 text-base-content/65" title="Eliminar solo está disponible para el lead">
+													<button type="submit" class="btn btn-ghost btn-xs gap-1 text-base-content/65">
 														<TrashIcon size={13} />
 														Eliminar
 													</button>
@@ -285,14 +281,14 @@
 
 								{#if module === 'requirements'}
 									<p class="text-sm leading-relaxed text-base-content/75">
-										<span class="text-base-content/45">Como</span> {item.role || '—'} ·
-										<span class="text-base-content/45">quiero</span> {item.need || '—'} ·
-										<span class="text-base-content/45">para</span> {item.benefit || '—'}
+										<span class="text-base-content/70">Como</span> {item.role || '—'} ·
+										<span class="text-base-content/70">quiero</span> {item.need || '—'} ·
+										<span class="text-base-content/70">para</span> {item.benefit || '—'}
 									</p>
 									{#if item.acceptance_criteria}
-										<pre class="max-h-28 overflow-auto whitespace-pre-wrap rounded-lg bg-base-200/60 p-2 text-xs leading-relaxed text-base-content/70" title="Criterios de aceptación">{item.acceptance_criteria}</pre>
+										<pre class="max-h-28 overflow-auto whitespace-pre-wrap rounded-lg bg-base-200/60 p-2 text-xs leading-relaxed text-base-content/70">{item.acceptance_criteria}</pre>
 									{/if}
-									<div class="flex flex-wrap gap-1.5 text-[11px] text-base-content/55">
+									<div class="flex flex-wrap gap-1.5 text-[11px] text-base-content/70">
 										<span>Prioridad: {item.priority}</span>
 										<span>· Tamaño: {item.size}</span>
 										<span>· Dueño: {ownerName(item.owner_id)}</span>
@@ -300,19 +296,19 @@
 									</div>
 								{:else if module === 'risks'}
 									{#if item.description}<p class="text-sm leading-relaxed text-base-content/75">{item.description}</p>{/if}
-									<div class="grid gap-2 rounded-lg bg-base-200/50 p-3 text-xs sm:grid-cols-3" title="Magnitud = probabilidad × impacto">
-										<div><span class="block text-base-content/45">Probabilidad</span><strong>{item.probability}</strong></div>
-										<div><span class="block text-base-content/45">Impacto</span><strong>{item.impact}</strong></div>
-										<div><span class="block text-base-content/45">Magnitud</span><strong>{item.magnitude}</strong></div>
+									<div class="grid gap-2 rounded-lg bg-base-200/50 p-3 text-xs sm:grid-cols-3">
+										<div><span class="block text-base-content/70">Probabilidad</span><strong>{item.probability}</strong></div>
+										<div><span class="block text-base-content/70">Impacto</span><strong>{item.impact}</strong></div>
+										<div><span class="block text-base-content/70">Magnitud</span><strong>{item.magnitude}</strong></div>
 									</div>
-									<p class="text-sm leading-relaxed"><span class="text-base-content/45">Mitigación:</span> {item.mitigation}</p>
-									{#if item.contingency}<p class="text-sm leading-relaxed"><span class="text-base-content/45">Contingencia:</span> {item.contingency}</p>{/if}
-									<p class="text-[11px] text-base-content/55">Dueño: {ownerName(item.owner_id)}</p>
+									<p class="text-sm leading-relaxed"><span class="text-base-content/70">Mitigación:</span> {item.mitigation}</p>
+									{#if item.contingency}<p class="text-sm leading-relaxed"><span class="text-base-content/70">Contingencia:</span> {item.contingency}</p>{/if}
+									<p class="text-[11px] text-base-content/70">Dueño: {ownerName(item.owner_id)}</p>
 								{:else}
-									{#if item.context}<p class="text-sm leading-relaxed text-base-content/75"><span class="text-base-content/45">Contexto:</span> {item.context}</p>{/if}
-									{#if item.decision}<p class="text-sm leading-relaxed"><span class="text-base-content/45">Decisión:</span> {item.decision}</p>{/if}
-									{#if item.justification}<p class="text-sm leading-relaxed text-base-content/65"><span class="text-base-content/45">Justificación:</span> {item.justification}</p>{/if}
-									<p class="text-[11px] text-base-content/55">
+									{#if item.context}<p class="text-sm leading-relaxed text-base-content/75"><span class="text-base-content/70">Contexto:</span> {item.context}</p>{/if}
+									{#if item.decision}<p class="text-sm leading-relaxed"><span class="text-base-content/70">Decisión:</span> {item.decision}</p>{/if}
+									{#if item.justification}<p class="text-sm leading-relaxed text-base-content/65"><span class="text-base-content/70">Justificación:</span> {item.justification}</p>{/if}
+									<p class="text-[11px] text-base-content/70">
 										{ownerName(item.owner_id)}
 										{#if item.decided_at} · {item.decided_at}{/if}
 									</p>
@@ -327,74 +323,75 @@
 </div>
 
 <dialog class="modal" bind:this={dialogEl} onclose={closeDialog}>
-	<div class="modal-box max-h-[90dvh] w-11/12 max-w-3xl overflow-y-auto border-4 border-base-300 bg-base-100">
-		<div class="flex items-start justify-between gap-3">
+	<div class="modal-box flex max-h-[90dvh] w-11/12 max-w-3xl flex-col overflow-hidden border-4 border-base-300 bg-base-100 p-0">
+		<div class="flex shrink-0 items-start justify-between gap-3 border-b border-base-200 px-5 py-4">
 			<div class="flex items-start gap-3">
 				<Mascot size={46} mood="calm" class="mt-1 text-base-content" />
 				<div>
-					<p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/45">
+					<p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/70">
 						{isNew ? 'Nuevo' : 'Editar'} {meta.singular}
 					</p>
 					<h2 class="mt-1 font-display text-2xl">{meta.label}</h2>
 				</div>
 			</div>
-			<button type="button" class="btn btn-ghost btn-sm btn-circle" onclick={closeDialog} aria-label="Cerrar" title="Cerrar sin guardar">✕</button>
+			<button type="button" class="btn btn-ghost btn-sm btn-circle" onclick={closeDialog} aria-label="Cerrar">✕</button>
 		</div>
 
 		{#if editing}
-			<form method="post" action="?/save" use:enhance={enhanceForm} class="mt-4 space-y-3">
+			<form method="post" action="?/save" use:enhance={enhanceForm} class="flex min-h-0 flex-1 flex-col">
 				<input type="hidden" name="id" value={editing.id ?? ''} />
+				<div class="modal-scroll flex-1 space-y-3 overflow-y-auto px-5 py-4">
 
 				{#if formError}
 					<FriendlyNotice compact title="No pudimos guardar" message={formError} detail={formDetail} />
 				{/if}
 
-				<label class="form-control w-full" title="Un título breve y reconocible">
+				<label class="form-control w-full">
 					<span class="label-text text-xs">Título</span>
 					<input type="text" name="title" class="input input-bordered input-sm w-full" required minlength="3" maxlength="200" bind:value={editing.title} />
 				</label>
 
 				{#if module === 'requirements'}
 					<div class="grid gap-3 sm:grid-cols-2">
-						<label class="form-control" title="¿Quién necesita esta capacidad?"><span class="label-text text-xs">Como (rol)</span><input name="role" class="input input-bordered input-sm" bind:value={editing.role} /></label>
-						<label class="form-control" title="¿Qué necesita hacer?"><span class="label-text text-xs">Quiero (necesidad)</span><input name="need" class="input input-bordered input-sm" bind:value={editing.need} /></label>
+						<label class="form-control"><span class="label-text text-xs">Como (rol)</span><input name="role" class="input input-bordered input-sm" bind:value={editing.role} /></label>
+						<label class="form-control"><span class="label-text text-xs">Quiero (necesidad)</span><input name="need" class="input input-bordered input-sm" bind:value={editing.need} /></label>
 					</div>
-					<label class="form-control" title="¿Qué mejora obtiene con eso?"><span class="label-text text-xs">Para (beneficio)</span><input name="benefit" class="input input-bordered input-sm" bind:value={editing.benefit} /></label>
-					<label class="form-control" title="Escribe un criterio verificable por línea"><span class="label-text text-xs">Criterios de aceptación (uno por línea)</span><textarea name="acceptance_criteria" rows="3" class="textarea textarea-bordered" bind:value={editing.acceptance_criteria}></textarea></label>
+					<label class="form-control"><span class="label-text text-xs">Para (beneficio)</span><input name="benefit" class="input input-bordered input-sm" bind:value={editing.benefit} /></label>
+					<label class="form-control"><span class="label-text text-xs">Criterios de aceptación (uno por línea)</span><textarea name="acceptance_criteria" rows="3" class="textarea textarea-bordered" bind:value={editing.acceptance_criteria}></textarea></label>
 					<div class="grid gap-3 sm:grid-cols-2">
-						<label class="form-control" title="Alta = primero; baja = puede esperar"><span class="label-text text-xs">Prioridad</span>
+						<label class="form-control"><span class="label-text text-xs">Prioridad</span>
 							<select name="priority" class="select select-bordered select-sm" bind:value={editing.priority}>
 								<option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option>
 							</select>
 						</label>
-						<label class="form-control" title="S = horas, M = día, L = varios días"><span class="label-text text-xs">Tamaño</span>
+						<label class="form-control"><span class="label-text text-xs">Tamaño</span>
 							<select name="size" class="select select-bordered select-sm" bind:value={editing.size}>
 								<option value="S">S</option><option value="M">M</option><option value="L">L</option>
 							</select>
 						</label>
 					</div>
 				{:else if module === 'risks'}
-					<label class="form-control" title="Qué podría pasar y por qué"><span class="label-text text-xs">Descripción</span><textarea name="description" rows="2" class="textarea textarea-bordered" bind:value={editing.description}></textarea></label>
+					<label class="form-control"><span class="label-text text-xs">Descripción</span><textarea name="description" rows="2" class="textarea textarea-bordered" bind:value={editing.description}></textarea></label>
 					<div class="grid gap-3 sm:grid-cols-2">
-						<label class="form-control" title="0 = improbable, 10 = muy probable"><span class="label-text text-xs">Probabilidad (0–10)</span><input type="number" name="probability" min="0" max="10" step="0.1" class="input input-bordered input-sm" bind:value={editing.probability} /></label>
-						<label class="form-control" title="0 = leve, 10 = crítico"><span class="label-text text-xs">Impacto (0–10)</span><input type="number" name="impact" min="0" max="10" step="0.1" class="input input-bordered input-sm" bind:value={editing.impact} /></label>
+						<label class="form-control"><span class="label-text text-xs">Probabilidad (0–10)</span><input type="number" name="probability" min="0" max="10" step="0.1" class="input input-bordered input-sm" bind:value={editing.probability} /></label>
+						<label class="form-control"><span class="label-text text-xs">Impacto (0–10)</span><input type="number" name="impact" min="0" max="10" step="0.1" class="input input-bordered input-sm" bind:value={editing.impact} /></label>
 					</div>
-					<label class="form-control" title="Qué haremos para reducir la probabilidad o el impacto"><span class="label-text text-xs">Mitigación</span><textarea name="mitigation" rows="2" class="textarea textarea-bordered" required bind:value={editing.mitigation}></textarea></label>
-					<label class="form-control" title="Qué haremos si el riesgo ocurre"><span class="label-text text-xs">Contingencia</span><textarea name="contingency" rows="2" class="textarea textarea-bordered" bind:value={editing.contingency}></textarea></label>
+					<label class="form-control"><span class="label-text text-xs">Mitigación</span><textarea name="mitigation" rows="2" class="textarea textarea-bordered" required bind:value={editing.mitigation}></textarea></label>
+					<label class="form-control"><span class="label-text text-xs">Contingencia</span><textarea name="contingency" rows="2" class="textarea textarea-bordered" bind:value={editing.contingency}></textarea></label>
 				{:else}
-					<label class="form-control" title="La situación que motivó la decisión"><span class="label-text text-xs">Contexto</span><textarea name="context" rows="2" class="textarea textarea-bordered" bind:value={editing.context}></textarea></label>
-					<label class="form-control" title="Qué otras opciones se consideraron"><span class="label-text text-xs">Alternativas</span><textarea name="alternatives" rows="2" class="textarea textarea-bordered" bind:value={editing.alternatives}></textarea></label>
-					<label class="form-control" title="Qué se decidió, en una frase clara"><span class="label-text text-xs">Decisión</span><textarea name="decision" rows="2" class="textarea textarea-bordered" bind:value={editing.decision}></textarea></label>
-					<label class="form-control" title="Por qué esta opción y no otra"><span class="label-text text-xs">Justificación</span><textarea name="justification" rows="2" class="textarea textarea-bordered" bind:value={editing.justification}></textarea></label>
+					<label class="form-control"><span class="label-text text-xs">Contexto</span><textarea name="context" rows="2" class="textarea textarea-bordered" bind:value={editing.context}></textarea></label>
+					<label class="form-control"><span class="label-text text-xs">Alternativas</span><textarea name="alternatives" rows="2" class="textarea textarea-bordered" bind:value={editing.alternatives}></textarea></label>
+					<label class="form-control"><span class="label-text text-xs">Decisión</span><textarea name="decision" rows="2" class="textarea textarea-bordered" bind:value={editing.decision}></textarea></label>
+					<label class="form-control"><span class="label-text text-xs">Justificación</span><textarea name="justification" rows="2" class="textarea textarea-bordered" bind:value={editing.justification}></textarea></label>
 					<div class="grid gap-3 sm:grid-cols-2">
-						<label class="form-control" title="Qué cambia después de la decisión"><span class="label-text text-xs">Consecuencias</span><textarea name="consequences" rows="2" class="textarea textarea-bordered" bind:value={editing.consequences}></textarea></label>
-						<label class="form-control" title="Riesgos que aceptamos al decidir"><span class="label-text text-xs">Riesgos</span><textarea name="risks" rows="2" class="textarea textarea-bordered" bind:value={editing.risks}></textarea></label>
+						<label class="form-control"><span class="label-text text-xs">Consecuencias</span><textarea name="consequences" rows="2" class="textarea textarea-bordered" bind:value={editing.consequences}></textarea></label>
+						<label class="form-control"><span class="label-text text-xs">Riesgos</span><textarea name="risks" rows="2" class="textarea textarea-bordered" bind:value={editing.risks}></textarea></label>
 					</div>
-					<label class="form-control" title="Plan B si la decisión no funciona"><span class="label-text text-xs">Contingencia</span><textarea name="contingency" rows="2" class="textarea textarea-bordered" bind:value={editing.contingency}></textarea></label>
-					<label class="form-control" title="Cuándo se tomó o se aprobó"><span class="label-text text-xs">Fecha de decisión</span><input type="date" name="decided_at" class="input input-bordered input-sm" bind:value={editing.decided_at} /></label>
+					<label class="form-control"><span class="label-text text-xs">Contingencia</span><textarea name="contingency" rows="2" class="textarea textarea-bordered" bind:value={editing.contingency}></textarea></label>
+					<label class="form-control"><span class="label-text text-xs">Fecha de decisión</span><input type="date" name="decided_at" class="input input-bordered input-sm" bind:value={editing.decided_at} /></label>
 				{/if}
 
-				<label class="form-control" title="El estado refleja en qué punto está el registro">
+				<label class="form-control">
 					<span class="label-text text-xs">Estado</span>
 					<select name="status" class="select select-bordered select-sm" bind:value={editing.status}>
 						{#each statusOptions[module] as option}
@@ -404,7 +401,7 @@
 				</label>
 
 				<div class="grid gap-3 sm:grid-cols-2">
-					<label class="form-control" title="Una sola persona responsable de que avance"><span class="label-text text-xs">Dueño</span>
+					<label class="form-control"><span class="label-text text-xs">Dueño</span>
 						<select name="owner_id" class="select select-bordered select-sm" bind:value={editing.owner_id}>
 							<option value="">Sin dueño</option>
 							{#each profiles as profile}
@@ -412,7 +409,7 @@
 							{/each}
 						</select>
 					</label>
-					<label class="form-control" title="Si este registro desbloquea o depende de una tarea"><span class="label-text text-xs">Tarea relacionada</span>
+					<label class="form-control"><span class="label-text text-xs">Tarea relacionada</span>
 						<select name="task_id" class="select select-bordered select-sm" bind:value={editing.task_id}>
 							<option value="">Sin tarea</option>
 							{#each tasks as task}
@@ -422,9 +419,11 @@
 					</label>
 				</div>
 
-				<div class="modal-action">
-					<button type="button" class="btn btn-ghost" onclick={closeDialog} title="Cerrar sin guardar">Cancelar</button>
-					<button type="submit" class="btn btn-primary" title="Guardar el registro">{isNew ? 'Crear' : 'Guardar'}</button>
+				</div>
+
+				<div class="modal-actions modal-action m-0 border-t border-base-200 bg-base-200/30 px-5 py-4">
+					<button type="button" class="btn btn-ghost" onclick={closeDialog}>Cancelar</button>
+					<button type="submit" class="btn btn-primary">{isNew ? 'Crear' : 'Guardar'}</button>
 				</div>
 			</form>
 		{/if}

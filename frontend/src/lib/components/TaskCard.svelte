@@ -53,7 +53,7 @@
 </script>
 
 <article
-	class="card card-compact card-lift group relative min-w-0 overflow-hidden border-4 border-base-300 bg-base-100 shadow-sm transition-[border-color,box-shadow,transform] duration-300 ease-in-out {dragging
+	class="card card-compact card-lift group relative min-w-0 shrink-0 overflow-hidden border-4 border-base-300 bg-base-100 shadow-sm transition-[border-color,box-shadow,transform] duration-300 ease-in-out {dragging
 		? 'border-base-content/60 opacity-50'
 		: 'hover:border-base-content/30'} {busy
 		? 'pointer-events-none opacity-60'
@@ -72,7 +72,7 @@
 			</span>
 			<div class="flex items-center gap-1">
 				{#if canEdit}
-					<span class="text-base-content/25" aria-hidden="true" title="Arrastrar">
+					<span class="text-base-content/25" aria-hidden="true">
 						<DotsSixVerticalIcon size={15} weight="bold" />
 					</span>
 				{/if}
@@ -91,14 +91,17 @@
 		</button>
 
 		{#if task.description}
-			<p class="line-clamp-2 text-[11px] leading-relaxed text-base-content/55">{task.description}</p>
+			<p class="line-clamp-2 text-[11px] leading-relaxed text-base-content/70">{task.description}</p>
 		{/if}
 
 		<div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-			<span class="badge badge-ghost badge-sm gap-1 px-1.5" title={kind.hint}>
+			<span class="badge badge-ghost badge-sm gap-1 px-1.5">
 				{kind.prefix}
 			</span>
 			<span class="badge badge-ghost badge-sm">{task.size}</span>
+			{#if task.pending}
+				<span class="badge badge-warning badge-sm">Pendiente</span>
+			{/if}
 			{#if task.status === 'blocked'}
 				<span class="badge badge-warning badge-sm gap-1">
 					<WarningIcon size={11} weight="fill" />
@@ -122,18 +125,18 @@
 		</div>
 
 		{#if task.status === 'blocked' && task.blocked_reason}
-			<p class="rounded-lg bg-warning/10 px-2 py-1 text-[10px] leading-snug text-warning">
+			<p class="rounded-lg bg-warning/15 px-2 py-1 text-[10px] leading-snug text-base-content/75">
 				{task.blocked_reason}
 			</p>
 		{/if}
 
-		<div class="mt-auto flex items-center justify-between gap-2 border-t border-base-200 pt-1.5 text-[10px] text-base-content/55">
-			<span class="flex min-w-0 items-center gap-1.5" title={ownerName ?? 'Sin dueño'}>
+		<div class="mt-auto flex items-center justify-between gap-2 border-t border-base-200 pt-1.5 text-[10px] text-base-content/70">
+			<span class="flex min-w-0 items-center gap-1.5">
 				<span class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary/50" aria-hidden="true"></span>
 				<span class="truncate">{ownerName ?? 'Sin dueño'}</span>
 			</span>
 			{#if dueLabel}
-				<span class="flex items-center gap-1 {overdue ? 'text-warning' : 'text-base-content/55'}">
+				<span class="flex items-center gap-1 {overdue ? 'text-error' : 'text-base-content/70'}">
 					<CalendarBlankIcon size={11} />
 					{dueLabel}
 				</span>

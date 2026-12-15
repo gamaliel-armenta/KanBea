@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
 	import { goto } from '$app/navigation';
 	import type { PageData } from './$types';
 	import { ArrowLeftIcon, FloppyDiskIcon, TrashIcon } from 'phosphor-svelte';
@@ -68,7 +68,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.doc.code} · Documentación · FlowDesk</title>
+	<title>{data.doc.code} · Documentación · KanBea</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-[88rem] animate-rise">
@@ -99,7 +99,7 @@
 					</span>
 				</div>
 				<h1 class="mt-2 font-display text-3xl leading-tight tracking-tight">{title || 'Sin título'}</h1>
-				<p class="mt-1 text-xs text-base-content/55">
+				<p class="mt-1 text-xs text-base-content/70">
 					{DOC_TYPE_META[type].label} · {data.ownerName} · actualizado
 					{new Date(data.doc.updated_at).toLocaleDateString('es-MX')}
 				</p>
@@ -109,7 +109,7 @@
 					<button type="button" class="btn btn-sm btn-primary gap-1.5" onclick={() => void save()} disabled={saving}>
 						{#if saving}<span class="loading loading-spinner loading-xs"></span>{/if}
 						<FloppyDiskIcon size={15} />
-						{saving ? 'Guardando…' : 'Guardar'}
+						{saving ? 'Guardando⬦' : 'Guardar'}
 					</button>
 					{#if status !== 'active'}
 						<button type="button" class="btn btn-sm btn-ghost" onclick={() => void save('active')} disabled={saving}>
@@ -122,7 +122,7 @@
 					{/if}
 					<button
 						type="button"
-						class="btn btn-sm btn-ghost px-2 text-warning"
+						class="btn btn-sm btn-ghost px-2 text-error"
 						onclick={() => void remove()}
 						disabled={saving}
 						aria-label="Eliminar documento"
@@ -163,10 +163,10 @@
 					bind:value={body}
 					rows={22}
 					class="textarea min-h-[32rem] w-full resize-y rounded-xl border-base-300 bg-base-100 font-mono text-xs leading-relaxed"
-					placeholder="# Contenido…"
+					placeholder="# Contenido⬦"
 					disabled={!canEdit}
 				></textarea>
-				<p class="mt-2 text-[10px] text-base-content/45">
+				<p class="mt-2 text-[10px] text-base-content/70">
 					{body.length} caracteres · Markdown estándar · se guarda en Supabase
 				</p>
 			</div>

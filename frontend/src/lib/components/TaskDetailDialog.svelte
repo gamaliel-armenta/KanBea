@@ -31,6 +31,7 @@
 	let status = $state<TaskStatus>(untrack(() => initialStatus ?? task.status));
 	let prUrl = $state(untrack(() => task.pr_url ?? ''));
 	let evidence = $state(untrack(() => task.evidence ?? ''));
+	let pending = $state(untrack(() => task.pending));
 	let blockedReason = $state(untrack(() => task.blocked_reason ?? ''));
 	let criteria = $state<DraftCriterion[]>([]);
 	let newCriterion = $state('');
@@ -170,6 +171,7 @@
 					dueDate: dueDate || null,
 					prUrl: prUrl.trim() || null,
 					evidence: evidence.trim() || null,
+					pending,
 					blockedReason: status === 'blocked' ? blockedReason.trim() : null
 				})
 			});
@@ -223,7 +225,7 @@
 		<header class="flex items-start justify-between gap-4 border-b border-base-200 px-5 py-4">
 			<div class="min-w-0">
 				<div class="flex flex-wrap items-center gap-2">
-					<span class="badge badge-outline font-mono text-[10px] text-base-content/60">{task.code}</span>
+					<span class="badge badge-outline font-mono text-[10px] text-base-content/70">{task.code}</span>
 					<span class="badge badge-ghost badge-sm">Editar</span>
 				</div>
 				<h2 id="detail-title" class="mt-2 truncate font-display text-2xl tracking-tight text-base-content">
@@ -241,7 +243,7 @@
 			</button>
 		</header>
 
-		<div class="max-h-[68vh] space-y-4 overflow-y-auto px-5 py-4">
+		<div class="modal-scroll max-h-[68vh] space-y-4 overflow-y-auto px-5 py-4">
 			{#if error}
 				<div role="alert" class="alert alert-warning text-sm">
 					<span>{error}</span>
@@ -284,6 +286,11 @@
 					</select>
 				</label>
 			</div>
+
+			<label class="flex items-center gap-2 text-sm text-base-content/80">
+				<input type="checkbox" bind:checked={pending} class="checkbox checkbox-primary checkbox-sm" />
+				<span>Pendiente <span class="text-xs text-base-content/60">(mientras esté marcada, vive en su propia columna)</span></span>
+			</label>
 
 			<div class="grid gap-4 sm:grid-cols-2">
 				<label class="block">
@@ -352,7 +359,7 @@
 						{/each}
 					</div>
 				{:else if criteria.length === 0}
-					<p class="text-xs text-base-content/60">
+					<p class="text-xs text-base-content/70">
 						Todavía no hay criterios. Añade el primero para que la tarjeta sea accionable.
 					</p>
 				{:else}
@@ -368,7 +375,7 @@
 								{#if canDeleteCriteria}
 									<button
 										type="button"
-										class="btn btn-ghost btn-xs text-warning"
+										class="btn btn-ghost btn-xs text-error"
 										aria-label={`Quitar criterio ${criterion.text}`}
 										onclick={() => removeCriterion(index)}
 									>
@@ -401,12 +408,12 @@
 					{confirmArchive ? 'Confirmar archivo' : 'Archivar tarjeta'}
 				</button>
 				{#if confirmArchive}
-					<span class="text-xs text-warning">Se quitará del tablero; no se borra de la base.</span>
+					<span class="text-xs text-base-content/65">Se quitará del tablero; no se borra de la base.</span>
 				{/if}
 			</div>
 		</div>
 
-		<footer class="modal-action m-0 border-t border-base-200 bg-base-200/30 px-5 py-4">
+		<footer class="modal-actions modal-action m-0 border-t border-base-200 bg-base-200/30 px-5 py-4">
 			<button type="button" class="btn btn-ghost" onclick={() => dialogEl?.close()} disabled={saving}>
 				Cancelar
 			</button>

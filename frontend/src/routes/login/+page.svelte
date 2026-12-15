@@ -25,113 +25,60 @@
 </script>
 
 <svelte:head>
-	<title>Entrar · FlowDesk</title>
+	<title>Entrar · KanBea</title>
 </svelte:head>
 
-<main class="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-8 sm:p-6 lg:p-10">
-	<div
-		class="pointer-events-none absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
-		aria-hidden="true"
-	></div>
-	<div
-		class="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-secondary/10 blur-3xl"
-		aria-hidden="true"
-	></div>
+<main class="grid min-h-dvh place-items-center bg-base-200 px-4 py-8 sm:p-6 lg:p-10">
+	<div class="grid w-full max-w-4xl animate-rise overflow-hidden rounded border border-base-300 bg-base-100 lg:grid-cols-[0.9fr_1.1fr]">
+		<section class="hidden flex-col justify-between gap-10 border-r border-base-300 bg-primary p-8 text-primary-content lg:flex">
+			<div>
+				<p class="font-display text-2xl tracking-tight">KanBea</p>
+				<p class="mt-1 text-[11px] uppercase tracking-[0.16em] text-primary-content/65">
+					Control de solicitudes y cambios
+				</p>
 
-	<div
-		class="relative grid w-full max-w-5xl animate-rise overflow-hidden rounded-[2rem] border border-base-300 bg-base-100 shadow-2xl shadow-primary/10 lg:grid-cols-[1.05fr_1fr]"
-	>
-		<section
-			class="relative hidden flex-col justify-between overflow-hidden bg-neutral p-10 text-neutral-content lg:flex"
-		>
-			<div
-				class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-white/10 bg-secondary/30 blur-2xl"
-				aria-hidden="true"
-			></div>
-			<div
-				class="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-primary/60 blur-3xl"
-				aria-hidden="true"
-			></div>
-
-			<div class="relative">
-				<div class="flex items-center gap-3">
-					<div
-						class="grid h-12 w-12 place-items-center rounded-2xl bg-primary font-display text-2xl font-semibold text-primary-content shadow-lg shadow-primary/40 ring-1 ring-white/10"
-					>
-						F
-					</div>
-					<div>
-						<p class="font-display text-2xl leading-none tracking-tight">FlowDesk</p>
-						<p class="mt-1 text-[11px] uppercase tracking-[0.2em] text-neutral-content/50">
-							Equipo de dos
-						</p>
-					</div>
-				</div>
-
-				<h1 class="mt-12 max-w-sm text-balance font-display text-4xl leading-[1.08] tracking-tight">
+				<h1 class="mt-8 max-w-xs text-balance font-display text-4xl leading-[1.08] tracking-tight">
 					Claridad para avanzar, sin vigilancia.
 				</h1>
-				<Mascot size={86} mood="happy" class="mt-6 text-neutral-content" />
-				<p class="mt-4 max-w-sm text-sm leading-relaxed text-neutral-content/65">
-					Un tablero que muestra el flujo, protege el foco y deja por escrito los acuerdos del
+				<Mascot size={72} mood="happy" class="mt-5 text-neutral-content" />
+				<p class="mt-4 max-w-sm text-sm leading-relaxed text-primary-content/80">
+					Un solo lugar para el tablero, las revisiones, la documentación y los acuerdos del
 					equipo.
 				</p>
 			</div>
 
-			<ul class="relative mt-10 space-y-3 text-sm text-neutral-content/75 stagger">
+			<ul class="space-y-3 text-sm text-primary-content/85 stagger">
 				<li class="flex items-start gap-3">
-					<span
-						class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-[11px] font-semibold text-neutral-content/70"
-					>
+					<span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border border-primary-content/25 text-[10px] font-semibold">
 						1
 					</span>
 					<span>WIP pequeño: una cosa a la vez por persona.</span>
 				</li>
 				<li class="flex items-start gap-3">
-					<span
-						class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-[11px] font-semibold text-neutral-content/70"
-					>
+					<span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border border-primary-content/25 text-[10px] font-semibold">
 						2
 					</span>
 					<span>Bloqueos con motivo y edad visible.</span>
 				</li>
 				<li class="flex items-start gap-3">
-					<span
-						class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-[11px] font-semibold text-neutral-content/70"
-					>
+					<span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded border border-primary-content/25 text-[10px] font-semibold">
 						3
 					</span>
 					<span>Evidencia y acuerdos antes que reportes de horas.</span>
 				</li>
 			</ul>
-
-			<p class="relative text-[11px] leading-relaxed text-neutral-content/55">
-				Scrumban interno · sin cronómetros ni vigilancia de conexión.
-			</p>
 		</section>
 
 		<section class="p-6 sm:p-10 lg:p-12">
-			<div class="mb-8 flex items-center gap-3 lg:hidden">
-				<div
-					class="grid h-10 w-10 place-items-center rounded-xl bg-primary font-display text-lg font-semibold text-primary-content"
-				>
-					F
-				</div>
-				<div>
-					<p class="font-display text-lg leading-none">FlowDesk</p>
-					<p class="mt-1 text-[10px] uppercase tracking-[0.18em] text-base-content/60">
-						Scrumban interno
-					</p>
-				</div>
-			</div>
+			<p class="mb-8 font-display text-xl tracking-tight text-base-content lg:hidden">KanBea</p>
 
-			<p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+			<p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
 				Acceso del equipo
 			</p>
 			<h2 class="mt-2 font-display text-3xl tracking-tight text-base-content">
 				{showPassword ? 'Entrar con contraseña' : 'Entrar al tablero'}
 			</h2>
-			<p class="mt-2 text-sm leading-relaxed text-base-content/60">
+			<p class="mt-2 text-sm leading-relaxed text-base-content/70">
 				{showPassword
 					? 'Disponible solo en desarrollo. En producción se usa el enlace de un solo uso.'
 					: 'Te enviamos un enlace de un solo uso. Sin contraseñas que recordar.'}
@@ -148,18 +95,18 @@
 
 			<div class="mt-6">
 				{#if form?.success}
-					<div role="status" class="animate-scale rounded-2xl border border-success/20 bg-success/5 p-5">
+					<div role="status" class="animate-scale rounded border border-success/30 bg-success/5 p-5">
 						<div
-							class="grid h-10 w-10 place-items-center rounded-full bg-success text-sm font-bold text-success-content"
+							class="grid h-9 w-9 place-items-center rounded border border-success/30 bg-success/10 text-sm font-bold text-success"
 						>
 							✓
 						</div>
 						<h3 class="mt-3 font-display text-xl text-base-content">Revisa tu correo</h3>
-						<p class="mt-2 text-sm leading-relaxed text-base-content/65">
+						<p class="mt-2 text-sm leading-relaxed text-base-content/70">
 							Enviamos un enlace de acceso a <strong>{form.email}</strong>. Caduca pronto y solo
 							sirve una vez.
 						</p>
-						<p class="mt-2 text-xs leading-relaxed text-base-content/60">
+						<p class="mt-2 text-xs leading-relaxed text-base-content/70">
 							Si no llega en 2 minutos, revisa spam o pide que te inviten de nuevo.
 						</p>
 					</div>
@@ -209,7 +156,7 @@
 						<button
 							type="button"
 							onclick={() => (showPassword = false)}
-							class="btn btn-ghost btn-sm w-full text-base-content/60"
+							class="btn btn-ghost btn-sm w-full text-base-content/70"
 						>
 							Volver al enlace de correo
 						</button>
@@ -242,7 +189,7 @@
 					</form>
 
 					{#if data.passwordLoginEnabled}
-						<div class="divider my-4 text-[11px] uppercase tracking-[0.16em] text-base-content/35">
+						<div class="divider my-4 text-[11px] uppercase tracking-[0.16em] text-base-content/70">
 							o
 						</div>
 						<button
@@ -256,7 +203,7 @@
 				{/if}
 			</div>
 
-			<p class="mt-8 text-xs leading-relaxed text-base-content/60">
+			<p class="mt-8 text-xs leading-relaxed text-base-content/70">
 				El acceso está limitado a las cuentas del equipo. Si no tienes cuenta, pide que te inviten
 				desde Supabase.
 			</p>

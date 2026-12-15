@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
 	import { ArrowLeftIcon, BooksIcon, TextAaIcon } from 'phosphor-svelte';
 	import { DOC_TYPES, DOC_TYPE_META } from '#lib/docs/meta';
 	import type { DocumentStatus, DocumentType } from '#lib/types';
@@ -27,7 +27,7 @@
 </script>
 
 <svelte:head>
-	<title>Nuevo documento · FlowDesk</title>
+	<title>Nuevo documento · KanBea</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-4xl animate-rise">
@@ -39,7 +39,7 @@
 	<header class="mb-4 rounded-2xl border border-base-300 bg-base-100 p-5 shadow-sm">
 		<span class="badge badge-sm border-base-300 bg-base-200/60 font-mono text-[10px]">DOC</span>
 		<h1 class="mt-2 font-display text-3xl tracking-tight">Nuevo documento</h1>
-		<p class="mt-1 max-w-2xl text-sm leading-relaxed text-base-content/60">
+		<p class="mt-1 max-w-2xl text-sm leading-relaxed text-base-content/70">
 			Markdown simple con vista previa. El código DOC-XXX se asigna al guardar.
 		</p>
 	</header>
@@ -82,7 +82,7 @@
 				</label>
 			</div>
 			<div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-				<p class="flex items-center gap-1.5 text-[11px] text-base-content/55">
+				<p class="flex items-center gap-1.5 text-[11px] text-base-content/70">
 					<TextAaIcon size={13} />
 					{DOC_TYPE_META[type].description}
 				</p>
@@ -112,7 +112,7 @@
 				bind:value={body}
 				rows={18}
 				class="textarea min-h-[28rem] w-full resize-y rounded-none border-0 bg-base-100 font-mono text-xs leading-relaxed focus:outline-none"
-				placeholder="# Contexto…"
+				placeholder="# Contexto⬦"
 			></textarea>
 		</section>
 

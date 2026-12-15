@@ -73,26 +73,25 @@
 </script>
 
 <svelte:head>
-	<title>Métricas · FlowDesk</title>
+	<title>Métricas · KanBea</title>
 </svelte:head>
 
-<section class="space-y-6">
-	<header class="card border border-base-300 bg-neutral text-neutral-content shadow-sm">
+<section class="space-y-4">
+<header class="atlas-hero card">
 		<div class="card-body gap-4 p-6 sm:p-8">
 			<div class="flex flex-wrap items-start justify-between gap-4">
 				<div>
-					<span class="badge badge-sm border-white/15 bg-white/10 text-neutral-content/75">FASE 4 · FLUJO</span>
-					<h1 class="mt-3 font-display text-3xl leading-tight sm:text-4xl" title="Agregados de flujo; no mide horas de conexión ni compara personas">Métricas</h1>
-					<p class="mt-2 max-w-2xl text-sm text-neutral-content/70">
+						<h1 class="font-display text-3xl leading-tight sm:text-4xl">Métricas</h1>
+						<p class="mt-2 max-w-2xl text-sm text-base-content/70">
 						Cuatro números y una gráfica. Agregados de flujo, sin horas de conexión ni ranking de personas.
 					</p>
 				</div>
 				<div class="flex flex-wrap gap-2">
-					<button class="btn btn-sm border-white/15 bg-white/10 text-neutral-content hover:bg-white/20" onclick={() => void load()}>
+						<button class="btn btn-ghost btn-sm border-base-300" onclick={() => void load()}>
 						<ArrowClockwiseIcon size={15} />
 						Actualizar
 					</button>
-					<button class="btn btn-sm btn-accent" onclick={exportCsv} disabled={!metrics}>
+					<button class="btn btn-sm btn-primary" onclick={exportCsv} disabled={!metrics}>
 						<DownloadSimpleIcon size={15} />
 						CSV
 					</button>
@@ -127,42 +126,34 @@
 			<div class="skeleton mt-4 h-56 w-full"></div>
 		</div>
 	{:else if metrics}
-		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-			<article class="card border border-base-300 bg-base-100 shadow-sm">
-				<div class="card-body gap-1 p-5">
-					<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/55">Throughput</p>
+		<div class="grid gap-0 overflow-hidden rounded-2xl border border-base-300 bg-base-100 sm:grid-cols-2 sm:divide-x sm:divide-y sm:divide-base-300 xl:grid-cols-4 xl:divide-y-0">
+			<article class="p-5">
+					<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/70">Throughput</p>
 					<p class="font-display text-4xl">{metrics.throughputTotal}</p>
-					<p class="text-xs text-base-content/60">tareas cerradas · últimas 8 semanas</p>
-				</div>
+					<p class="text-xs text-base-content/70">tareas cerradas · últimas 8 semanas</p>
 			</article>
-			<article class="card border border-base-300 bg-base-100 shadow-sm">
-				<div class="card-body gap-1 p-5">
-					<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/55">Cycle time</p>
+			<article class="p-5">
+					<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/70">Cycle time</p>
 					<p class="font-display text-4xl">{metrics.cycleAverageHours.toFixed(1)} h</p>
-					<p class="text-xs text-base-content/60">promedio · mediana {metrics.cycleMedianHours.toFixed(1)} h</p>
-				</div>
+					<p class="text-xs text-base-content/70">promedio · mediana {metrics.cycleMedianHours.toFixed(1)} h</p>
 			</article>
-			<article class="card border border-base-300 bg-base-100 shadow-sm">
-				<div class="card-body gap-1 p-5">
-					<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/55">Bloqueos abiertos</p>
+			<article class="p-5">
+					<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/70">Bloqueos abiertos</p>
 					<p class="font-display text-4xl">{metrics.blockedCount}</p>
-					<p class="text-xs text-base-content/60">
+					<p class="text-xs text-base-content/70">
 						{#if metrics.blocked.length > 0}
 							el más antiguo: {Math.max(...metrics.blocked.map((task) => task.days)).toFixed(1)} días
 						{:else}
 							sin bloqueos
 						{/if}
 					</p>
-				</div>
 			</article>
-			<article class="card border border-base-300 bg-base-100 shadow-sm">
-				<div class="card-body gap-1 p-5">
-					<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/55">SLA de revisión</p>
+			<article class="p-5">
+					<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/70">SLA de revisión</p>
 					<p class="font-display text-4xl">{Math.round(metrics.reviewSlaPercent)}%</p>
-					<p class="text-xs text-base-content/60">
+					<p class="text-xs text-base-content/70">
 						{metrics.reviewAverageHours.toFixed(1)} h promedio · {metrics.pendingReviews} pendientes
 					</p>
-				</div>
 			</article>
 		</div>
 
@@ -170,8 +161,8 @@
 			<div class="card-body gap-5 p-5 sm:p-6">
 				<div class="flex flex-wrap items-end justify-between gap-2">
 					<div>
-						<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/55">Flujo semanal</p>
-						<h2 id="throughput-title" class="mt-1 font-display text-2xl" title="Tareas que llegaron a Hecho en las últimas 8 semanas">Tareas cerradas por semana</h2>
+						<p class="text-xs font-semibold uppercase tracking-[0.16em] text-base-content/70">Flujo semanal</p>
+						<h2 id="throughput-title" class="mt-1 font-display text-2xl">Tareas cerradas por semana</h2>
 					</div>
 					<span class="badge badge-outline border-base-300 text-base-content/65">
 						<ChartBarIcon size={13} />
@@ -186,9 +177,8 @@
 							<div
 								class="w-full rounded-t-lg bg-accent/80 transition-all duration-500 ease-in-out group-hover:bg-accent"
 								style="height: {Math.max(6, (week.count / maxWeek) * 170)}px"
-								title="{week.count} tareas cerradas"
 							></div>
-							<span class="truncate text-[10px] uppercase tracking-wide text-base-content/45">
+							<span class="truncate text-[10px] uppercase tracking-wide text-base-content/70">
 								{weekLabel.format(new Date(week.weekStart))}
 							</span>
 						</div>
@@ -200,13 +190,13 @@
 		<div class="grid gap-4 lg:grid-cols-2">
 			<section class="card border border-base-300 bg-base-100 shadow-sm" aria-labelledby="blocked-title">
 				<div class="card-body gap-3 p-5">
-					<h2 id="blocked-title" class="font-display text-xl" title="Tarjetas bloqueadas y cuántos días llevan esperando">Bloqueos abiertos</h2>
+					<h2 id="blocked-title" class="font-display text-xl">Bloqueos abiertos</h2>
 					{#if isPatron}
-						<p class="text-sm text-base-content/60">
+						<p class="text-sm text-base-content/70">
 							Vista de patrón: solo el agregado. El detalle de las tarjetas queda en el equipo.
 						</p>
 					{:else if metrics.blocked.length === 0}
-						<p class="text-sm text-base-content/60">No hay tarjetas bloqueadas.</p>
+						<p class="text-sm text-base-content/70">No hay tarjetas bloqueadas.</p>
 					{:else}
 						<ul class="divide-y divide-base-200">
 							{#each metrics.blocked as task}
@@ -216,7 +206,7 @@
 											<span class="badge badge-sm border-base-300 bg-base-200">{task.code}</span>
 											<span class="truncate">{task.title}</span>
 										</p>
-										<p class="mt-1 text-xs text-base-content/55">{task.ownerName ?? 'Sin dueño'}</p>
+										<p class="mt-1 text-xs text-base-content/70">{task.ownerName ?? 'Sin dueño'}</p>
 									</div>
 									<span class="badge badge-warning badge-sm">{task.days.toFixed(1)} d</span>
 								</li>
@@ -228,12 +218,12 @@
 
 			<section class="card border border-base-300 bg-base-100 shadow-sm" aria-labelledby="wip-title">
 				<div class="card-body gap-3 p-5">
-					<h2 id="wip-title" class="font-display text-xl" title="Trabajo en curso por persona frente a su límite">WIP en curso</h2>
-					<p class="text-sm text-base-content/60">
+					<h2 id="wip-title" class="font-display text-xl">WIP en curso</h2>
+					<p class="text-sm text-base-content/70">
 						{metrics.inProgress} {metrics.inProgress === 1 ? 'tarjeta' : 'tarjetas'} en curso en el equipo.
 					</p>
 					{#if isPatron}
-						<p class="text-xs text-base-content/50">Sin desglose nominal para el patrón.</p>
+						<p class="text-xs text-base-content/70">Sin desglose nominal para el patrón.</p>
 					{:else}
 						<ul class="mt-1 space-y-2">
 							{#each metrics.wipByOwner as owner}
@@ -248,7 +238,7 @@
 			</section>
 		</div>
 
-		<p class="text-xs text-base-content/45">
+		<p class="text-xs text-base-content/70">
 			Actualizado {new Date(metrics.generatedAt).toLocaleString('es-MX')} · caché de 5 minutos.
 		</p>
 	{/if}

@@ -5,10 +5,12 @@
 
 	let {
 		profiles,
+		defaultOwnerId = '',
 		onClose,
 		onSaved
 	}: {
 		profiles: Profile[];
+		defaultOwnerId?: string;
 		onClose: () => void;
 		onSaved: (task: Task) => void;
 	} = $props();
@@ -20,6 +22,7 @@
 	let kind = $state<TaskKind>('frontend');
 	let size = $state<TaskSize>('M');
 	let dueDate = $state('');
+	let pending = $state(false);
 	let saving = $state(false);
 	let error = $state<string | null>(null);
 
@@ -35,6 +38,7 @@
 	]);
 
 	onMount(() => {
+		ownerId = defaultOwnerId;
 		dialogEl?.showModal();
 	});
 
@@ -59,7 +63,8 @@
 					size,
 					dueDate: dueDate || null,
 					prUrl: null,
-					evidence: null
+					evidence: null,
+					pending
 				})
 			});
 			onSaved(created);
@@ -81,11 +86,11 @@
 	<form class="modal-box max-w-xl overflow-hidden border border-base-300 bg-base-100 p-0" onsubmit={create}>
 		<header class="flex items-start justify-between gap-4 border-b border-base-200 px-5 py-4">
 			<div>
-				<p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">Nueva tarjeta</p>
+				<p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">Nueva tarjeta</p>
 				<h2 id="create-title" class="mt-1 font-display text-2xl tracking-tight text-base-content">
 					Captura una idea
 				</h2>
-				<p class="mt-1 text-xs leading-relaxed text-base-content/60">
+				<p class="mt-1 text-xs leading-relaxed text-base-content/70">
 					Entra a la bandeja. Para iniciarla necesitará dueño y criterios claros.
 				</p>
 			</div>
@@ -100,7 +105,7 @@
 			</button>
 		</header>
 
-		<div class="max-h-[70vh] space-y-4 overflow-y-auto px-5 py-4">
+		<div class="modal-scroll max-h-[70vh] space-y-4 overflow-y-auto px-5 py-4">
 			{#if error}
 				<div role="alert" class="alert alert-warning text-sm">
 					<span>{error}</span>
@@ -136,7 +141,7 @@
 						<option value={option.value}>{option.prefix} · {option.label}</option>
 					{/each}
 				</select>
-				<span class="mt-1 block text-[11px] text-base-content/55">
+				<span class="mt-1 block text-[11px] text-base-content/70">
 					{TASK_KINDS.find((option) => option.value === kind)?.hint}
 				</span>
 			</label>
@@ -149,6 +154,9 @@
 							<option value={option.value}>{option.label}</option>
 						{/each}
 					</select>
+					<span class="mt-1 block text-[11px] text-base-content/70">
+						Queda contigo por defecto; cámbialo si la tarea es de otra persona.
+					</span>
 				</label>
 
 				<label class="block">
@@ -163,7 +171,7 @@
 
 			<label class="block">
 				<span class="mb-1.5 block text-sm font-medium text-base-content/80">
-					Fecha compromiso <span class="font-normal text-base-content/55">(opcional)</span>
+					Fecha compromiso <span class="font-normal text-base-content/70">(opcional)</span>
 				</span>
 				<input
 					type="date"
@@ -171,9 +179,14 @@
 					class="input input-bordered w-full bg-base-100"
 				/>
 			</label>
+
+			<label class="flex items-center gap-2 text-sm text-base-content/80">
+				<input type="checkbox" bind:checked={pending} class="checkbox checkbox-primary checkbox-sm" />
+				<span>Pendiente <span class="text-xs text-base-content/60">(se muestra en su propia columna)</span></span>
+			</label>
 		</div>
 
-		<footer class="modal-action m-0 border-t border-base-200 bg-base-200/30 px-5 py-4">
+		<footer class="modal-actions modal-action m-0 border-t border-base-200 bg-base-200/30 px-5 py-4">
 			<button type="button" class="btn btn-ghost" onclick={() => dialogEl?.close()} disabled={saving}>
 				Cancelar
 			</button>
