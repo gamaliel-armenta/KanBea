@@ -35,7 +35,7 @@ Los checks marcados `[x]` se verificaron en local; la integración con Supabase 
 - [ ] `npm run build` correcto con `adapter-cloudflare`.
 - [ ] `.env` usa `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) y el login magic link funciona; el bundle no incluye `sb_secret_...`.
 - [ ] La aplicación carga con DaisyUI y el tema `flowdesk` (primario `#31081F`, secundario `#6B0F1A`).
-- [ ] El tablero muestra 6 columnas: Bandeja, Listo, En curso, Bloqueado, En revisión, Hecho.
+- [ ] El tablero muestra 7 columnas: Pendiente, Bandeja, Listo, En curso, Bloqueado, En revisión, Hecho.
 - [ ] Los filtros por dueño, tamaño y estado funcionan.
 - [ ] "Nueva tarea" abre un diálogo, valida título/descripción y crea.
 - [ ] Hacer clic en una tarjeta abre el detalle con criterios, dueño, tamaño, fecha, PR, evidencia y motivo.

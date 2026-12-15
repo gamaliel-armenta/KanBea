@@ -1,10 +1,10 @@
-# FlowDesk
+# KanBea (antes FlowDesk)
 
 Aplicación web interna para un equipo de dos personas (lead + desarrollador). Reemplaza el tablero Kanban físico y añade revisiones por par, documentación, métricas de flujo, acuerdos y feedback privado con estructura SBI.
 
-**Costo objetivo:** $0/mes usando capas gratuitas (Supabase Free, Render Free, Cloudflare Workers Free).
+**Costo objetivo:** $0/mes usando capas gratuitas (Supabase Free, Render Free, Cloudflare Pages Free).
 
-**Estado actual:** FASES 0–5 implementadas más los módulos de gobernanza del proyecto (requisitos/HU, riesgos/RSK, decisiones/DEC y guía de módulos): fundación, Kanban, revisiones, documentación, métricas, acuerdos y feedback SBI. El 14/12/2026 el rol `practicante` se convirtió en `desarrollador` (se conserva el rol para compatibilidad), se retiraron reportes de avance e incidencias, la navegación pasó a una navbar primaria y se sumaron mascota, tooltips, guía, estados de error más amables y el layout responsive del tablero. `svelte-check`, build de producción y `dotnet build` en 0 errores; las migraciones 0001–0011 se aplicaron a un Supabase real. La auditoría completa de RLS con los roles actuales, Realtime con dos usuarios y el despliegue quedan en el checklist manual.
+**Estado actual:** FASES 0–5 implementadas más los módulos de gobernanza del proyecto (requisitos/HU, riesgos/RSK y decisiones/DEC): fundación, Kanban, revisiones, documentación, métricas, acuerdos y feedback SBI. El 14/12/2026 el rol `practicante` se convirtió en `desarrollador` (se conserva el rol para compatibilidad), se retiraron reportes de avance e incidencias y la navegación pasó a una navbar primaria. KanBea usa tarjetas con `pending`, gestión de usuarios y roles de equipo solo para el lead, acuerdos dentro del tablero y una capa visual en tonos claros de azul con botones primarios. `svelte-check`, build de producción y `dotnet build` en 0 errores; las migraciones 0001–0013 se aplicaron a un Supabase real. La auditoría completa de RLS con los roles actuales, Realtime con dos usuarios y el despliegue quedan en el checklist manual.
 
 ---
 
@@ -14,15 +14,15 @@ Aplicación web interna para un equipo de dos personas (lead + desarrollador). R
 |---|---|---|
 | Frontend | SvelteKit + TypeScript + Tailwind CSS | SvelteKit 3.5.2 · Svelte 5.60.2 · TS 6.0.3 · Tailwind 4.3.5 |
 | UI | DaisyUI 5 sobre Tailwind 4 (tema `flowdesk`) | `daisyui@5.8.3` |
-| Adaptador frontend | `@sveltejs/adapter-cloudflare` | 10.0.0 |
+| Adaptador frontend | `@sveltejs/adapter-cloudflare` | 8.0.4 (modo Pages) |
 | Backend | ASP.NET Core Web API (C#) | `net8.0` |
 | Base de datos / Auth / Realtime | Supabase (Postgres + GoTrue + Realtime) | Free tier |
-| Despliegue frontend | Cloudflare Workers (Static Assets) | Free |
+| Despliegue frontend | Cloudflare Pages vía GitHub Actions | Free |
 | Despliegue backend | Render (Docker) | Free |
 
 > **Nota sobre SvelteKit 3:** ya no existe `svelte.config.js`; la configuración del adaptador y del compilador vive en `frontend/vite.config.ts`. No lo borres ni lo muevas. Los imports internos usan `#lib/*` (no `$lib`), y las variables públicas se declaran en `frontend/src/env.ts` y se leen desde `$app/env/public`.
 
-> **Cloudflare Pages vs Workers:** el encargo pedía Pages, pero `@sveltejs/adapter-cloudflare@10`, el estable actual, publica **Cloudflare Workers con Static Assets**, no Pages clásico. El costo sigue siendo $0. Si se exige Pages, hay que fijar el adaptador 9 y usar `.svelte-kit/cloudflare`; no es la ruta recomendada. Ver `docs/decisiones-arquitectura.md` §18.
+> **Cloudflare Pages:** el proyecto usa `@sveltejs/adapter-cloudflare@8.0.4` en modo Pages. `frontend/wrangler.toml` declara `pages_build_output_dir = ".svelte-kit/cloudflare"` y el build genera `_worker.js` + `_routes.json` en esa carpeta. El despliegue se automatiza con `.github/workflows/deploy-frontend-pages.yml` usando `wrangler pages deploy`.
 
 > **Nota sobre TypeScript:** se fijó 6.0.3 y no 7.0.2 porque `svelte-check@4.8.0` declara peer `^5 || ^6 || ^7.1`; 7.0.2 no cumple. Cuando salga 7.1 se puede subir.
 
@@ -33,7 +33,7 @@ Aplicación web interna para un equipo de dos personas (lead + desarrollador). R
 ```
 ┌──────────────────────────────┐
 │ Navegador                    │
-│ SvelteKit (Cloudflare Workers)│
+│ SvelteKit (Cloudflare Pages) │
 └───────────┬──────────────────┘
             │ supabase-js (CRUD simple, RLS)
             ▼
@@ -55,7 +55,7 @@ Aplicación web interna para un equipo de dos personas (lead + desarrollador). R
 - `task_criteria` sí se escribe directo con RLS: no tiene reglas de flujo.
 - Realtime: `tasks` y `reviews` se publican; el tablero se refresca cuando el otro usuario mueve una tarjeta.
 - Revisiones, documentación, métricas, acuerdos, feedback y los módulos de proyecto tienen tablas, UI y RLS. Los emails/SLA automáticos siguen pendientes; lo implementado no reemplaza GitHub ni el correo.
-- La navegación principal es una **navbar superior** (`Navbar.svelte`): Tablero, Revisiones, Documentación, menú Proyecto (HU/RSK/DEC + Guía) y menú Equipo (Métricas, Acuerdos, Feedback), con menú móvil y acceso a la cuenta.
+- La navegación principal es una **navbar superior** (`Navbar.svelte`): Tablero, Revisiones, Documentación, menú Proyecto (HU/RSK/DEC) y menú Equipo (Métricas, Acuerdos, Feedback y Usuarios para el lead), con menú móvil y acceso a la cuenta.
 
 ### API de tareas (FASE 1)
 
@@ -87,7 +87,7 @@ Reglas de flujo:
 - **Bloqueo:** `blocked` exige `blocked_reason`; el trigger calcula `blocked_since` y lo limpia al salir.
 - **Transiciones:** `backlog ↔ ready`; `backlog`/`ready` → `in_progress`; `in_progress` → `in_review`/`blocked`/`ready`; `blocked` → `backlog`/`ready`/`in_progress`/`in_review`; `in_review` → `done`/`in_progress`/`blocked`; `done` → `in_progress` (reapertura). No se salta de `backlog` a `done` ni de `ready` a `done`.
 - **UI:** drag & drop para ratón; con teclado, abre el detalle y cambia el estado en el formulario. DaisyUI aporta diálogos, campos, badges y avisos accesibles; las animaciones son CSS y respetan `prefers-reduced-motion`.
-- **Marca:** tema `flowdesk` en `frontend/src/app.css`: primario `#89023E`, secundario `#18314F`, acento `#FFBE0B`, success `#04A777`; base oscura `#18314F` y texto `#F4F1FF`.
+- **Marca:** tema `flowdesk` en `frontend/src/app.css`: primario `#89023E`, secundario `#18314F`, acento `#FFBE0B`, success `#04A777`; lienzo blanco `#FFFFFF`, superficie `#F7F7F8`, borde `#E5E7EB` y texto `#1F2937`.
 
 Detalle y justificación de cada decisión: [`docs/decisiones-arquitectura.md`](docs/decisiones-arquitectura.md).
 
@@ -102,7 +102,7 @@ KanBea/
 │   │   ├── routes/
 │   │   │   ├── login/            # magic link
 │   │   │   ├── auth/callback/    # intercambio de sesión
-│   │   │   ├── (app)/board/      # tablero de 6 columnas + DnD
+│   │   │   ├── (app)/board/      # tablero de 7 columnas + DnD
 │   │   │   └── (app)/project/    # módulos HU/RSK/DEC/REP/INC
 │   │   ├── lib/                  # imports con #lib/*
 │   │   │   ├── api/client.ts     # fetch al backend con JWT
@@ -155,7 +155,7 @@ KanBea/
 
 | Herramienta | Versión mínima | Nota |
 |---|---|---|
-| Node.js | 20.19+ (recomendado 22 LTS) | En este equipo hay Node 26; funciona. Cloudflare Workers debe construir con 22. |
+| Node.js | 20.19+ (recomendado 22 LTS) | En este equipo hay Node 26; funciona. El workflow de Cloudflare Pages construye con Node 22. |
 | npm | 10+ | |
 | .NET SDK | 8.0 | En este equipo hay SDK 10.0.300; el proyecto apunta a `net8.0` con `RollForward=LatestMajor`. |
 | Supabase | Cuenta free | |
@@ -189,7 +189,7 @@ KanBea/
 | Contraseña de la base | Se define al crear el proyecto; se resetea en **Project Settings → Database → Reset database password** | No es la `secret key` ni el JWT secret |
 | `JwtMode` | No sale de Supabase | Para proyectos nuevos: `jwks`; legacy HS256: `secret` |
 | JWKS URL | Se deriva: `https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` | Verifícala en **Project Settings → JWT Keys** |
-| `Cors:AllowedOrigins:0` | No sale de Supabase | Local: `http://localhost:5173`; producción: dominio de Cloudflare Workers |
+| `Cors:AllowedOrigins:0` | No sale de Supabase | Local: `http://localhost:5173`; producción: dominio de Cloudflare Pages |
 | `PUBLIC_API_URL` | No sale de Supabase | Local: `http://localhost:5080`; producción: URL de Render |
 | `Site URL` / `Redirect URLs` | **Authentication → URL Configuration** | Local: `http://localhost:5173` y `/auth/callback` |
 | Emails del seed | `supabase/seed.sql` | Para magic link usa el formulario de la app, no **Generate link** (PKCE) |
@@ -209,7 +209,9 @@ En el **SQL Editor** de Supabase, ejecuta en este orden:
 9. `supabase/migrations/20261214000900_project_modules.sql` (HU, RSK, DEC, REP, INC)
 10. `supabase/migrations/20261214001000_project_module_hardening.sql` (autor de incidencia no falsificable)
 11. `supabase/migrations/20261214001100_developer_role_and_cleanup.sql` (rol `desarrollador`, retira reportes/incidencias y actualiza RLS)
-12. `supabase/seed.sql`
+12. `supabase/migrations/20261214001200_task_pending_and_lead_user_creation.sql` (campo `pending` y creación de usuarios por el lead)
+13. `supabase/migrations/20261214001300_team_roles.sql` (catálogo de roles de equipo y asignación múltiple)
+14. `supabase/seed.sql`
 
 Cada archivo es idempotente en lo posible (`create ... if not exists`, `drop policy if exists`). Si usas la CLI de Supabase:
 
@@ -329,10 +331,10 @@ Abre <http://localhost:5173>, introduce tu email y revisa el buzón. Tras el cal
 ### 6.1 Supabase (producción)
 
 1. En **Project Settings → API Keys** confirma que el proyecto tiene **publishable key** (`sb_publishable_...`) y **secret key** (`sb_secret_...`); en **JWT Keys**, una **signing key asimétrica** (RS256/ES256). Copia solo la publishable al frontend.
-2. Para un proyecto nuevo, pega el contenido de `supabase/setup.sql` en el **SQL Editor** (consolida las 11 migraciones en orden) y ejecútalo una sola vez. Alternativa: aplica `supabase/migrations/*.sql` en orden o usa `supabase db push`. El seed de usuarios demo es aparte y no debe usarse en producción.
+2. Para un proyecto nuevo, pega el contenido de `supabase/setup.sql` en el **SQL Editor** (consolida las 13 migraciones en orden) y ejecútalo una sola vez. Alternativa: aplica `supabase/migrations/*.sql` en orden o usa `supabase db push`. El seed de usuarios demo es aparte y no debe usarse en producción.
 3. En **Authentication → URL Configuration** añade:
-   - `Site URL`: `https://TU-FRONTEND.TU-SUBDOMINIO.workers.dev`
-   - `Redirect URLs`: `https://TU-FRONTEND.TU-SUBDOMINIO.workers.dev/auth/callback`
+- `Site URL`: `https://kanbea.pages.dev` (o tu dominio propio)
+- `Redirect URLs`: `https://kanbea.pages.dev/auth/callback`
 4. Desactiva el registro público.
 5. Verifica que RLS está activo en todas las tablas: `docs/rls-policies.md`.
 
@@ -352,7 +354,7 @@ Abre <http://localhost:5173>, introduce tu email y revisa el buzón. Tras el cal
 | `Supabase__Url` | `https://TU_REF.supabase.co` |
 | `Supabase__JwtMode` | `jwks` |
 | `Supabase__JwksUrl` | opcional; por defecto se deriva de `Supabase__Url` |
-| `Cors__AllowedOrigins__0` | `https://TU-FRONTEND.TU-SUBDOMINIO.workers.dev` |
+| `Cors__AllowedOrigins__0` | `https://kanbea.pages.dev` |
 | `Cron__Secret` | secreto aleatorio (FASE 2) |
 | `Email__ResendApiKey` | vacío por ahora (FASE 2) |
 
@@ -361,24 +363,34 @@ Abre <http://localhost:5173>, introduce tu email y revisa el buzón. Tras el cal
 7. El contenedor escucha en `$PORT` (Render) o en `8080` por defecto. No fijes el puerto a mano.
 8. **Cold start:** el plan free duerme tras ~15 min de inactividad. La primera petición puede tardar 30–60 s. El frontend no bloquea la carga del tablero con el backend: `/api/me` se pide después del render y muestra un aviso si la API está despertando.
 
-### 6.3 Frontend en Cloudflare Workers
+### 6.3 Frontend en Cloudflare Pages (solo frontend, vía GitHub Actions)
 
-> El build de SvelteKit 3 + `adapter-cloudflare@10` produce un **Worker con Static Assets** en `frontend/.cloudflare/output/v1/`; no produce la carpeta `.svelte-kit/cloudflare` de Pages. La app se despliega como Worker. El costo free sigue siendo $0.
+> El frontend usa `@sveltejs/adapter-cloudflare@8.0.4` en modo Pages. `frontend/wrangler.toml` fija `pages_build_output_dir = ".svelte-kit/cloudflare"`. El build genera `_worker.js`, `_routes.json` y los assets en `frontend/.svelte-kit/cloudflare/`. **No** se despliega el backend; Render sigue encargándose de la API.
 
-1. Sube el repositorio a GitHub y conecta el proyecto en **Workers & Pages → Create → Workers → Connect to Git** (Workers Builds).
-2. Configuración de build:
-   - Root directory: `frontend`
-   - Build command: `npm run build`
-   - Deploy command: `npx cf deploy --prebuilt` (Cloudflare CLI actual; reutiliza el build del paso anterior. El repo incluye `frontend/cloudflare.config.ts` y `cf` en devDependencies; ver la [guía de Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)).
-   - Variable `NODE_VERSION=22`
-3. Variables de entorno (Production y Preview):
-   - `PUBLIC_SUPABASE_URL`
-   - `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`; la anon key legacy también funciona)
-   - `PUBLIC_API_URL` = URL de Render, sin barra final
-4. Alternativa local: `cd frontend; npm run deploy` (o `npm run build` y después `npx cf deploy --prebuilt`). Requiere `npx cf auth login` y la configuración de la CLI (`frontend/cloudflare.config.ts`); el adaptador inyecta el entrypoint del Worker y el binding `ASSETS`. No uses `wrangler pages deploy`: el adaptador 10 ya no lee `wrangler.jsonc`.
-5. Tras el primer deploy, copia la URL `*.workers.dev`, añádela a `Cors__AllowedOrigins__0` en Render y a las Redirect URLs de Supabase.
-6. Dominio propio (opcional): añade el dominio en Cloudflare Workers y actualiza Supabase y CORS.
-7. **Pages legacy:** si el patrón exige Cloudflare Pages, fija `@sveltejs/adapter-cloudflare@9` y usa `.svelte-kit/cloudflare`; implica renunciar a la versión estable actual y se documenta como deuda. Ver `docs/decisiones-arquitectura.md` §18.
+1. En Cloudflare, crea el proyecto de Pages **una sola vez** (nombre `kanbea`):
+   - Opción dashboard: **Workers & Pages → Create → Pages → Direct Upload**, nombre `kanbea`, rama de producción `main`.
+   - Opción CLI: `cd frontend; npx wrangler pages project create kanbea --production-branch=main`.
+2. En GitHub, configura los secretos del repositorio (**Settings → Secrets and variables → Actions**):
+
+   | Secreto | Valor |
+   |---|---|
+   | `CLOUDFLARE_API_TOKEN` | Token con permiso *Cloudflare Pages: Edit* |
+   | `CLOUDFLARE_ACCOUNT_ID` | ID de la cuenta de Cloudflare |
+   | `PUBLIC_SUPABASE_URL` | URL del proyecto Supabase |
+   | `PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`) o anon key legacy |
+   | `PUBLIC_API_URL` | URL pública del backend en Render, sin `/` final |
+
+   Los tres `PUBLIC_*` se pueden guardar como *Secrets* o como *Variables*; el workflow los lee de *Secrets*.
+3. El workflow [deploy-frontend-pages.yml](.github/workflows/deploy-frontend-pages.yml) se ejecuta en cada push a `main` que toque `frontend/**`, y también se puede lanzar a mano con **Run workflow**.
+4. Flujo del workflow: `npm ci` en `frontend` → `npm run check` → `npm run build` con las variables públicas → `wrangler pages deploy .svelte-kit/cloudflare --project-name=kanbea --branch=main`.
+5. En Supabase (**Authentication → URL Configuration**), añade:
+   - `Site URL`: `https://kanbea.pages.dev` (o tu dominio propio)
+   - `Redirect URLs`: `https://kanbea.pages.dev/auth/callback`
+6. En Render, añade `https://kanbea.pages.dev` a `Cors__AllowedOrigins__0` (usa un índice nuevo si ya hay otro origen) y reinicia el servicio.
+7. Deploy local (opcional, requiere `npx wrangler login`): `cd frontend; npm run deploy`. Para publicar un build previo: `npm run deploy:prebuilt`.
+8. Dominio propio (opcional): añádelo al proyecto de Pages en Cloudflare y actualiza Supabase, CORS y `PUBLIC_API_URL` si aplica.
+
+> **Nota de build:** el proyecto ya no usa `cf deploy` ni `cloudflare.config.ts`. El adaptador debe ser la rama 8.x (no 10.x) para conservar la salida de Pages; si se actualiza a una versión mayor, revisar primero la compatibilidad con `pages_build_output_dir`.
 
 ### 6.4 Verificación post-deploy
 
@@ -441,15 +453,17 @@ dotnet run
 |---|---|---|
 | `401` en `/api/me` | Issuer/audiencia incorrectos, JWKS sin claves o token expirado | Verifica `Supabase__Url` sin barra final, que `Supabase__JwtMode=jwks` y que `https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` devuelva claves ES256/RS256. Si usas `secret`, revisa `Supabase__JwtSecret`. |
 | `CORS` bloqueado | Origen no listado | Añade el origen exacto (sin `/` final) a `Cors__AllowedOrigins__N` y reinicia Render. |
-| `relation "profiles" does not exist` | Migraciones no aplicadas | Ejecuta `supabase/setup.sql` o las 11 migraciones en orden (0001–0011). |
+| `relation "profiles" does not exist` | Migraciones no aplicadas | Ejecuta `supabase/setup.sql` o las 13 migraciones en orden (0001–0013). |
 | `permission denied for table tasks` al mover | Falta la migración 0005 o la conexión usa el rol `anon`/`authenticated` | Aplica 0005 y confirma que `ConnectionStrings__Supabase` usa el usuario `postgres` (pooler) o una credencial con privilegios, no la publishable key. |
 | `La tarea necesita dueño para entrar en curso` | El detalle no envió `ownerId` | Asigna dueño en el diálogo antes de guardar el estado `in_progress`. |
 | `WIP excedido` | El lead ya tiene 2 tareas en curso | Termina/revisa una antes de abrir otra; el límite está en `TaskService`. |
 | El seed falla en `auth.users` | Cambios en el esquema de Auth | Crea los usuarios desde el dashboard y ejecuta solo la parte de datos. |
 | Magic link no llega | Email `.local`, SMTP free limitado o dominio sin verificar | Usa un correo real y configura Resend como SMTP ([guía](docs/resend-setup.md)); no uses "Generate link" con PKCE. |
-| Build de Cloudflare falla por Node | Node antiguo | `NODE_VERSION=22`. |
+| Build de Cloudflare falla por Node | Node antiguo | El workflow usa Node 22; si usas el panel, fija `NODE_VERSION=22`. |
 | `npm install` no instala `svelte-kit` | `NODE_ENV=production` u `omit=dev` | `npm install --include=dev`. |
-| El deploy falla buscando `.svelte-kit/cloudflare` | Se está usando una guía de Pages con adapter 10 | Usa Workers: `.cloudflare/output/v1` y `npx cf deploy`. |
+| El deploy falla buscando `.svelte-kit/cloudflare` | Falta `frontend/wrangler.toml` con `pages_build_output_dir` o se actualizó el adaptador a 10.x | Restaura `wrangler.toml` y mantén `@sveltejs/adapter-cloudflare` en 8.x; ejecuta `npm run build`. |
+| GitHub Actions falla con "Falta la variable PUBLIC_..." | Faltan secretos del repositorio | Configura los cinco secretos de la tabla de §6.3 y vuelve a ejecutar el workflow. |
+| El deploy de Pages pide proyecto | No existe `kanbea` en Cloudflare | Créalo con `npx wrangler pages project create kanbea --production-branch=main` o desde el dashboard. |
 | Primera carga lenta | Render free dormido | Espera el cold start; el aviso de la UI permite reintentar. |
 
 ---
@@ -476,7 +490,7 @@ Checklist verificable de los módulos de proyecto y la navbar: [`docs/checklist-
 
 ## 11. Capturas del rediseño
 
-Tema `flowdesk` (DaisyUI 5): primario `#89023E`, secundario `#18314F`.
+Tema `flowdesk` (DaisyUI 5): lienzo blanco `#FFFFFF`, primario `#89023E`, secundario `#18314F`.
 
 ### Login
 
@@ -582,7 +596,7 @@ La migración `supabase/migrations/20261214000900_project_modules.sql` añadió 
 ### 14.1 Navegación
 
 - `frontend/src/lib/components/Navbar.svelte` sustituye a la antigua sidebar.
-- En escritorio: Tablero, Revisiones, Documentación, menú **Proyecto** (Requisitos, Riesgos, Decisiones, Guía) y menú **Equipo** (Métricas, Acuerdos, Feedback SBI).
+- En escritorio: Tablero, Revisiones, Documentación, menú **Proyecto** (Requisitos, Riesgos, Decisiones) y menú **Equipo** (Métricas, Acuerdos, Feedback SBI y, solo para el lead, Usuarios).
 - En móvil hay un botón de menú desplegable. La cuenta y el cierre de sesión están en el extremo derecho.
 - Rutas: `/project` redirige a `/project/requirements`; cada módulo usa `/project/[module]`.
 
@@ -593,32 +607,32 @@ La migración `supabase/migrations/20261214000900_project_modules.sql` añadió 
 | Requisitos / historias | `/project/requirements` | `requirements` | `HU-00N` | título, rol, necesidad, beneficio, criterios, prioridad, tamaño, estado, dueño, tarea relacionada |
 | Riesgos | `/project/risks` | `risks` | `RSK-00N` | probabilidad, impacto, magnitud y prioridad calculadas, mitigación, contingencia, estado |
 | Decisiones | `/project/decisions` | `decisions` | `DEC-00N` | contexto, alternativas, decisión, justificación, consecuencias, riesgos, contingencia, fecha |
-| Guía de módulos | `/project/guide` | — | — | explica cuándo usar cada módulo y cómo se conectan con tablero, revisiones y documentación |
-
-Las tarjetas muestran código, estado, prioridad, dueño y vínculo con la tarea cuando existe. Los tabs de módulo usan enlaces reales (`/project/requirements`, `/project/risks`, `/project/decisions`, `/project/guide`).
+Las tarjetas muestran código, estado, prioridad, dueño y vínculo con la tarea cuando existe. Los tabs de módulo usan enlaces reales (`/project/requirements`, `/project/risks`, `/project/decisions`). La explicación de cada módulo y el significado de las siglas viven en **Información** (`/info`).
 
 ### 14.3 Permisos
 
 - `lead`, `desarrollador` y `practicante`: lectura y escritura (crear/editar).
 - `patron`: lectura de Requisitos, Riesgos y Decisiones, sin escritura.
 - Solo `lead`: eliminación.
+- Solo `lead`: crear cuentas del equipo desde `/team/users` mediante la función `create_team_member` (alta en Supabase Auth + perfil). Nadie puede asignarse rol `lead` desde allí.
+- Roles de equipo: `/team/users` también permite al lead asignar varios roles de especialidad (`frontend`, `backend`, `fullstack`, `ui_ux`, `qa`, `devops`, `data`, `security`, `mobile`, `product`, `agile`, `tech_writer`, etc.) a cualquier perfil, incluido el suyo, mediante un selector múltiple con buscador y `replace_profile_roles`. Los roles de equipo describen especialidades; los permisos siguen dependiendo de `profiles.role`.
 - El cliente escribe directo por PostgREST con RLS; no hay endpoints C# nuevos para estos módulos.
-- La guía es solo UI; no tiene tabla ni permisos propios.
 
 ### 14.4 Verificación
 
-- `npm run check`: 0 errores, 14 warnings preexistentes de estado local en formularios.
+- `npm run check`: 0 errores, 17 warnings de estado local en formularios.
 - `npm run build`: correcto con adaptador Cloudflare.
-- Migraciones 0009, 0010 y 0011 aplicadas a Supabase real.
+- Migraciones 0009, 0010, 0011, 0012 y 0013 aplicadas a Supabase real.
 - Altas y bajas PostgREST probadas en las tablas de proyecto (201/204, filas de prueba limpiadas).
 - Alta de un requisito desde la UI probada y limpiada; navbar, tabs y modal revisados en 1600 px.
 - La barra lateral antigua (`Sidebar.svelte`) ya no se usa; la navegación es `Navbar.svelte`.
 
 ### 14.5 Rediseño visual y UX
 
-- Navbar con el color primario (`#89023E`), iconos de Phosphor y menús de Proyecto/Equipo; tooltips en secciones y encabezados.
+- Navbar con el color primario (`#89023E`), iconos de Phosphor y menús de Proyecto/Equipo; tooltips reducidos a lo mínimo (el significado de las siglas vive en Información).
 - Tema DaisyUI: `primary #89023E`, `secondary #18314F`, `accent #FFBE0B`; `error #89023E`.
 - Mascota **Flo** (SVG propio) en login, cabeceras, guía y estados vacíos.
 - Componentes `Mascot.svelte`, `Tooltip.svelte`, `FriendlyNotice.svelte`, `ProjectTabs.svelte`, `SkeletonCard.svelte`, `SkeletonBoard.svelte` y `SkeletonList.svelte`.
-- Sidebar colapsable reemplazada por navbar; tablero con modo “Todas en fila” (scroll horizontal) y “En bloques” (wrap), 6 columnas en orden.
-- Capturas de verificación locales: `rework-login.png`, `rework-requirements.png`, `rework-guide.png`, `rework-board.png`.
+- Sidebar colapsable reemplazada por navbar; tablero con modo “Todas en fila” (scroll horizontal) y “En bloques” (wrap), 7 columnas en orden (Pendiente + los 6 estados).
+- Capturas de verificación locales: `rework-login.png`, `rework-requirements.png`, `rework-board.png`.
+- **Atlas modular (2026-12-14):** dirección visual aplicada en todo el flujo. Cabeceras planas con gradiente azul→vino, sin blobs decorativos, métricas integradas en franja, paneles con borde de 1 px, columnas del tablero con borde de 4 px y login de dos caras con la izquierda en `bg-primary`. Se aplicó en login, tablero, revisiones, documentación, proyecto, guía, métricas, acuerdos y feedback; capturas en `.superdesign/tmp/atlas-*.png`.

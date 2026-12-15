@@ -16,6 +16,7 @@ public sealed class TaskRecord
     public DateTime? BlockedSince { get; init; }
     public string? PrUrl { get; init; }
     public string? Evidence { get; init; }
+    public bool Pending { get; init; }
     public DateTime CreatedAt { get; init; }
     public DateTime MovedAt { get; init; }
     public DateTime? DoneAt { get; init; }

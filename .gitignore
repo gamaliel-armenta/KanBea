@@ -28,3 +28,6 @@ supabase/.temp/
 Thumbs.db
 .idea/
 .vscode/
+
+# Superdesign (temporal)
+.superdesign/tmp/

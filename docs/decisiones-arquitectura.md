@@ -241,6 +241,8 @@ El encargo pide "máximo 2 tareas `in_progress` por lead, 1 por practicante" (ha
 
 ## 18. Cloudflare Workers en lugar de Pages
 
+> **Actualización (2026-12-15):** esta decisión se revirtió a Cloudflare Pages para desplegar solo el frontend con GitHub Actions; ver §32.
+
 **Decisión:** desplegar el frontend como **Cloudflare Worker con Static Assets** usando `@sveltejs/adapter-cloudflare@10`.
 
 **Por qué:** el encargo pedía Pages, pero el adaptador estable actual (10.0.0) usa el plugin oficial de Cloudflare para Vite y genera `.cloudflare/output/v1/workers/default/` con un Worker + assets. La carpeta `.svelte-kit/cloudflare` y el flujo `wrangler pages deploy` corresponden al adaptador 9. Forzar Pages obligaría a fijar una versión anterior del adaptador y renunciar a la versión estable.
@@ -261,7 +263,7 @@ El encargo pide "máximo 2 tareas `in_progress` por lead, 1 por practicante" (ha
 
 **Decisión:** `daisyui@5.8.3` sobre Tailwind 4, sin provider global. El tema `flowdesk` se declara en `frontend/src/app.css` con `@plugin 'daisyui' { themes: false; }` y `@plugin 'daisyui/theme'`.
 
-**Paleta actual (14/12/2026):** modo oscuro sobre deep space blue `#18314F` (`base-100`; `base-200 #132A44`, `base-300 #0D2036`, texto `#F4F1FF`). Primario dark raspberry `#89023E`; secundario deep space blue `#18314F`; acento amber gold `#FFBE0B`; success jungle green `#04A777`. Los semánticos usan la misma familia: info `#8338EC`, warning `#FFBE0B`, error `#89023E`. Se retiró el tema marfil/borgoña y la navbar usa `bg-primary` con texto claro. No se usan neones.
+**Paleta actual (14/12/2026):** modo claro sobre blanco `#FFFFFF` (`base-100`; `base-200 #F7F7F8`, `base-300 #E5E7EB`, texto `#1F2937`). Primario dark raspberry `#89023E`; secundario deep space blue `#18314F`; acento amber gold `#FFBE0B`; success jungle green `#04A777`. Los semánticos usan la misma familia: info `#8338EC`, warning `#FFBE0B`, error `#89023E`. Las cabeceras `.atlas-hero`, el navbar y la cara izquierda del login conservan el gradiente azul profundo → vino con texto claro. No se usan neones.
 
 **Por qué:** el usuario pidió DaisyUI explícitamente y una identidad basada en esos dos colores. DaisyUI permite un tema completo (botones, campos, tablas, modales, badges, alertas) sin sumar un sistema de componentes pesado, y se integra con Tailwind 4 mediante plugin.
 
@@ -365,3 +367,39 @@ Checklist verificable: `docs/checklist-fase-1.md`. Criterios: crear/editar/mover
 **Verificación:** migración 0011 aplicada; `profiles` con `Gamaliel (lead)`, `Desarrollador` y `armentaperezgamaliel` como lead; RLS revisada con psql (28 políticas actualizadas a `desarrollador`); tabs con hrefs `/project/requirements`, `/project/risks`, `/project/decisions`, `/project/guide`; `npm run check` 0 errores/14 warnings; `npm run build` correcto; capturas `rework-*.png`.
 
 **Pendiente:** una cuenta auth nueva para el desarrollador (hoy se renombró `leadbackend@flowdesk.local`); rotar credenciales de Supabase que aparecieron en logs; actualizar docs/checklists que aún mencionan `practicante` como rol activo.
+
+## 30. Atlas modular: del canvas al código (2026-12-14)
+
+**Decisión:** tras un exploratorio en Superdesign (`superdesign`), el usuario eligió una mezcla con más fuerza del “Banco de trabajo modular” y pidió aplicarla directamente al proyecto. Se adoptó como dirección **Atlas modular**:
+
+- Cabecera plana `.atlas-hero` (gradiente azul profundo → vino), sin círculos decorativos; las métricas (en curso, bloqueos, revisión) van como franja con divisores dentro del hero del tablero.
+- Paneles con borde de 1 px (`border-base-300`), sin sombras fuertes; las columnas del tablero mantienen borde de 4 px y las tarjetas no tienen bordes de color.
+- Login de dos caras: presentación en `bg-primary`, formulario en `bg-base-100`; sin blobs.
+- Estadísticas de revisiones, documentación y métricas como franjas con divisores; enlaces e iconos sobre el hero oscuro usan `accent` (`#FFBE0B`), y en el lienzo blanco usan `primary` (`#89023E`) para contraste.
+- Listas principales ensanchadas a `max-w-[110rem]` y navbar sticky en `bg-primary` como punto de orientación.
+
+**Por qué:** mantiene la identidad de la marca (Alata, azul profundo, vino y ámbar) pero baja el ruido visual; el usuario pidió que el rediseño se aplicara al flujo real, no solo al canvas. Se evita duplicar un design system: todo sigue viviendo en `frontend/src/app.css` y los componentes DaisyUI.
+
+**Descartado:** mantener la maqueta solo en Superdesign; el equipo no tenía créditos de IA y el híbrido se había importado a mano. También se descartó aplicar `bg-neutral` con blobs a las cabeceras (se unificó en `.atlas-hero`).
+
+**Verificación:** `npm run check` 0 errores / 14 warnings (precedentes en formularios); `npm run build` correcto; API local `/health` 200; capturas reales de login, tablero, revisiones, documentación, requisitos, guía, métricas y feedback en `.superdesign/tmp/atlas-*.png` a 1600×1000.
+
+**Pendiente:** revisar contraste de textos apagados y estados vacíos en 1366/1440 px; unificar las cabeceras de detalle/alta si se quiere una métrica visual aún más estricta; rotar credenciales de Supabase.
+
+## 31. Columna Pendiente en el tablero (2026-12-14)
+
+**Decisión:** `pending` sigue siendo un booleano en `tasks` (migración 0012), pero el tablero lo presenta como séptima columna, a la izquierda de Bandeja. Las tarjetas con `pending = true` se agrupan ahí y se ocultan de su columna de estado hasta que se desmarca la casilla; al desmarcarla vuelven a su estado subyacente. El orden queda: Pendiente, Bandeja, Listo, En curso, Bloqueado, En revisión, Hecho.
+
+**Por qué:** el usuario ya había pedido el campo «pendiente»; convertirlo en una columna visible da una lectura inmediata de lo que está en espera sin duplicar la tarjeta ni crear un estado de flujo nuevo. Mantener el booleano evita romper transiciones, WIP y métricas existentes. Las métricas de WIP, bloqueos y revisión excluyen las tarjetas pendientes.
+
+**Verificación:** `npm run check` 0 errores / 18 warnings; `npm run build` correcto; `dotnet build -c Release` 0 errores; la prueba UI movió FT-023 de Listo a Pendiente y la devolvió a Listo; la API quedó respondiendo `/health` 200.
+
+## 32. Frontend solo en Cloudflare Pages mediante GitHub Actions (2026-12-15)
+
+**Decisión:** el frontend se despliega únicamente en **Cloudflare Pages**. Se conserva `@sveltejs/adapter-cloudflare@8.0.4` (rama 8.x, compatible con `pages_build_output_dir`) y se añade `frontend/wrangler.toml` con la salida `.svelte-kit/cloudflare`. El workflow `.github/workflows/deploy-frontend-pages.yml` construye y publica en cada push a `main` que toque `frontend/**`.
+
+**Por qué:** el usuario pidió subir solo el frontend a Cloudflare Pages y preparar el proyecto para GitHub Actions. El adaptador 10.x ya no genera el formato Pages; el 8.0.4 sí produce `_worker.js` y `_routes.json`. El backend sigue en Render y no se despliega desde este workflow.
+
+**Operación:** crear el proyecto `kanbea` en Pages (una vez), configurar secretos `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `PUBLIC_API_URL`, y ejecutar `wrangler pages deploy .svelte-kit/cloudflare --project-name=kanbea --branch=main`. Requiere añadir `https://kanbea.pages.dev` y `/auth/callback` en Supabase y `Cors__AllowedOrigins__0` en Render.
+
+**Verificación:** `npm run build` genera `.svelte-kit/cloudflare` con `_worker.js` y `_routes.json`; `npm run check` en 0 errores; el comando de `wrangler pages deploy` valida la configuración y solo falla sin credenciales reales (comprobado con token inválido).

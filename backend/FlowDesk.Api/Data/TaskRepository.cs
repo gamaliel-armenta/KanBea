@@ -9,7 +9,7 @@ public sealed class TaskRepository(IDbConnectionFactory connectionFactory)
 {
     private const string Columns =
         "id, code, title, description, status, kind, owner_id, size, due_date, started_at, " +
-        "blocked_reason, blocked_since, pr_url, evidence, created_at, moved_at, done_at, archived_at";
+        "blocked_reason, blocked_since, pr_url, evidence, pending, created_at, moved_at, done_at, archived_at";
 
     public async Task<IReadOnlyList<TaskRecord>> ListAsync(
         string? status,
@@ -49,8 +49,8 @@ public sealed class TaskRepository(IDbConnectionFactory connectionFactory)
 
         return await connection.QuerySingleAsync<TaskRecord>(new CommandDefinition(
             $"""
-            insert into public.tasks (title, description, owner_id, kind, size, due_date, pr_url, evidence)
-            values (@Title, @Description, @OwnerId, @Kind, @Size, @DueDate, @PrUrl, @Evidence)
+            insert into public.tasks (title, description, owner_id, kind, size, due_date, pr_url, evidence, pending)
+            values (@Title, @Description, @OwnerId, @Kind, @Size, @DueDate, @PrUrl, @Evidence, @Pending)
             returning {Columns}
             """,
             new
@@ -62,7 +62,8 @@ public sealed class TaskRepository(IDbConnectionFactory connectionFactory)
                 request.Size,
                 request.DueDate,
                 request.PrUrl,
-                request.Evidence
+                request.Evidence,
+                Pending = request.Pending ?? false
             },
             cancellationToken: cancellationToken));
     }
@@ -85,6 +86,7 @@ public sealed class TaskRepository(IDbConnectionFactory connectionFactory)
                 due_date = @DueDate,
                 pr_url = @PrUrl,
                 evidence = @Evidence,
+                pending = coalesce(@Pending, pending),
                 blocked_reason = case
                     when status = 'blocked' then @BlockedReason
                     else blocked_reason
@@ -104,6 +106,7 @@ public sealed class TaskRepository(IDbConnectionFactory connectionFactory)
                 request.DueDate,
                 request.PrUrl,
                 request.Evidence,
+                request.Pending,
                 request.BlockedReason
             },
             cancellationToken: cancellationToken));
@@ -167,6 +170,7 @@ public sealed class TaskRepository(IDbConnectionFactory connectionFactory)
             select count(*)::int
             from public.tasks
             where status = 'in_progress'
+              and pending = false
               and owner_id = @OwnerId
               and (@ExcludeTaskId is null or id <> @ExcludeTaskId)
               and archived_at is null

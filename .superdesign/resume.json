@@ -1,0 +1,58 @@
+{
+  "projectId": "002e8a45-746b-432b-9fc3-87045a18d583",
+  "teamId": "c3bffd3d-3005-4e22-b320-e0f14414ec0a",
+  "projectUrl": "https://superdesign.dev/teams/c3bffd3d-3005-4e22-b320-e0f14414ec0a/projects/002e8a45-746b-432b-9fc3-87045a18d583",
+  "target": "Flujo completo (login, tablero, revisiones, documentación, proyecto y equipo)",
+  "directionChosen": "Explorar una dirección nueva",
+  "model": "gpt-5.6-sol",
+  "device": { "mode": "desktop", "width": 1600, "height": 1000 },
+  "baselineDraftId": "be5a84b4-2274-4128-b2b2-731a5cccc48e",
+  "baselinePreviewUrl": "https://p.superdesign.dev/draft/be5a84b4-2274-4128-b2b2-731a5cccc48e",
+  "variations": [
+    {
+      "name": "Banco de trabajo modular",
+      "draftId": "6f6368b5-8e26-4f4e-8f13-35766b36e7c7",
+      "previewUrl": "https://p.superdesign.dev/draft/6f6368b5-8e26-4f4e-8f13-35766b36e7c7"
+    },
+    {
+      "name": "Calm Atlas",
+      "draftId": "702dc1de-aace-4334-b0fc-d4afc5154707",
+      "previewUrl": "https://p.superdesign.dev/draft/702dc1de-aace-4334-b0fc-d4afc5154707"
+    }
+  ],
+  "referenceImageNodeId": "f5ea9f19-61cc-4288-b128-73117c4167a3",
+  "chosenDirection": "Mezcla Atlas modular: mayor fuerza del Banco de trabajo modular, con la calma y el aire de Calm Atlas",
+  "blendDraftId": "b4a1b8c5-927f-4259-96b6-2320e4dde69e",
+  "blendPreviewUrl": "https://p.superdesign.dev/draft/b4a1b8c5-927f-4259-96b6-2320e4dde69e",
+  "blendSourceHtml": ".superdesign/tmp/blend-modular-atlas.html",
+  "blendScreenshot": ".superdesign/tmp/blend-modular-atlas.png",
+  "components": [
+    {
+      "name": "NavBar",
+      "componentId": "a590bd9a-ebd9-48fd-a3ba-944046351b1f",
+      "previewUrl": "https://p.superdesign.dev/draftcomponent/a590bd9a-ebd9-48fd-a3ba-944046351b1f"
+    }
+  ],
+  "contextFiles": [
+    ".superdesign/design-system.md",
+    ".superdesign/init/theme.md",
+    "frontend/src/app.css",
+    "frontend/src/routes/(app)/+layout.svelte",
+    "frontend/src/lib/components/Navbar.svelte",
+    "frontend/src/routes/(app)/board/+page.svelte",
+    "frontend/src/routes/(app)/board/+page.server.ts",
+    "frontend/src/lib/components/BoardColumn.svelte",
+    "frontend/src/lib/components/TaskCard.svelte",
+    "frontend/src/lib/components/KindIcon.svelte",
+    "frontend/src/lib/components/FriendlyNotice.svelte",
+    "frontend/src/lib/components/SkeletonBoard.svelte",
+    "frontend/src/lib/components/Mascot.svelte",
+    "frontend/src/lib/types.ts"
+  ],
+  "knownGaps": [
+    "La reproducción base y las dos variedades originales usan tareas y conteos de ejemplo; el híbrido Atlas modular ya usa los datos reales del tablero.",
+    "La preview pública no renderiza el componente NavBar; por eso el híbrido incluye una navbar estática equivalente para la presentación.",
+    "El equipo se quedó sin créditos de IA en SuperDesign; el híbrido se autoría a mano y se importó sin consumir créditos."
+  ],
+  "nextStep": "Pedir aprobación del híbrido Atlas modular; después extender el flujo completo (login, tablero, revisiones, documentación, proyecto y equipo) y, con aprobación, trasladarlo a SvelteKit."
+}

@@ -55,7 +55,8 @@ public sealed class TaskService(TaskRepository tasks, ProfileRepository profiles
         if (request.Kind is not null) EnsureKind(request.Kind);
         await EnsureOwnerAsync(request.OwnerId, cancellationToken);
 
-        if (task.Status == TaskStatuses.InProgress)
+        var willBePending = request.Pending ?? task.Pending;
+        if (task.Status == TaskStatuses.InProgress && !willBePending)
         {
             if (request.OwnerId is null)
             {

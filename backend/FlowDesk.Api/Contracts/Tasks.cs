@@ -8,7 +8,8 @@ public sealed record CreateTaskRequest(
     string Size,
     DateOnly? DueDate,
     string? PrUrl,
-    string? Evidence);
+    string? Evidence,
+    bool? Pending = false);
 
 public sealed record UpdateTaskRequest(
     string Title,
@@ -19,7 +20,8 @@ public sealed record UpdateTaskRequest(
     DateOnly? DueDate,
     string? PrUrl,
     string? Evidence,
-    string? BlockedReason);
+    string? BlockedReason,
+    bool? Pending = null);
 
 public sealed record TransitionTaskRequest(
     string Status,

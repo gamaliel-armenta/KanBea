@@ -113,7 +113,7 @@ public sealed class MetricsRepository(IDbConnectionFactory connectionFactory)
             """
             select count(*)::int
             from public.tasks
-            where status = 'in_progress' and archived_at is null
+            where status = 'in_progress' and pending = false and archived_at is null
             """,
             cancellationToken: cancellationToken));
 
@@ -126,7 +126,7 @@ public sealed class MetricsRepository(IDbConnectionFactory connectionFactory)
                    extract(epoch from (now() - t.blocked_since)) / 86400.0 as days
             from public.tasks t
             left join public.profiles p on p.id = t.owner_id
-            where t.status = 'blocked' and t.archived_at is null
+            where t.status = 'blocked' and t.pending = false and t.archived_at is null
             order by t.blocked_since asc
             """,
             cancellationToken: cancellationToken))).ToList();
@@ -138,7 +138,8 @@ public sealed class MetricsRepository(IDbConnectionFactory connectionFactory)
             from public.profiles p
             left join public.tasks t
               on t.owner_id = p.id
-             and t.status = 'in_progress'
+              and t.status = 'in_progress'
+              and t.pending = false
              and t.archived_at is null
             where p.role in ('lead', 'practicante', 'desarrollador')
             group by p.id, p.display_name
