@@ -7,8 +7,8 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
+		"dev": "npm run dev",
+		"build": "npm run build",
 		"preview": "vite preview",
 		"deploy": "cf deploy",
 		"deploy:prebuilt": "cf deploy --prebuilt",
@@ -24,7 +24,7 @@
 		"phosphor-svelte": "^3.1.1"
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-cloudflare": "10.0.0",
+		"@sveltejs/adapter-cloudflare": "^8.0.4",
 		"@sveltejs/kit": "3.5.2",
 		"@sveltejs/vite-plugin-svelte": "7.3.3",
 		"@tailwindcss/vite": "4.3.5",
@@ -34,6 +34,7 @@
 		"svelte-check": "4.8.0",
 		"tailwindcss": "4.3.5",
 		"typescript": "6.0.3",
-		"vite": "8.4.2"
+		"vite": "8.4.2",
+		"wrangler": "^4.173.1"
 	}
 }

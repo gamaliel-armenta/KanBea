@@ -1,19 +1,14 @@
-import adapter from '@sveltejs/adapter-cloudflare';
+// vite.config.js
 import { sveltekit } from '@sveltejs/kit/vite';
-import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import adapter from '@sveltejs/adapter-cloudflare';
 
-export default defineConfig({
-	plugins: [
-		tailwindcss(),
-		sveltekit({
-			compilerOptions: {
-				// Runes obligatorias en el código del proyecto, opcionales en dependencias.
-				runes: ({ filename }) =>
-					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
-			},
-			// adapter-cloudflare 10: Worker + Static Assets en .cloudflare/output/v1.
-			adapter: adapter()
-		})
-	]
-});
+/** @type {import('vite').UserConfig} */
+const config = {
+  plugins: [
+    sveltekit({
+      adapter: adapter()
+    })
+  ]
+};
+
+export default config;
