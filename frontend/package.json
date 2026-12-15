@@ -7,11 +7,11 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
-		"dev": "npm run dev",
-		"build": "npm run build",
+		"dev": "vite dev",
+		"build": "vite build",
 		"preview": "vite preview",
-		"deploy": "cf deploy",
-		"deploy:prebuilt": "cf deploy --prebuilt",
+		"deploy": "npm run build && wrangler pages deploy .svelte-kit/cloudflare --project-name=kanbea --branch=main",
+		"deploy:prebuilt": "wrangler pages deploy .svelte-kit/cloudflare --project-name=kanbea --branch=main",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
