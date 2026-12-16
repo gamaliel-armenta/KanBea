@@ -239,17 +239,17 @@ El seed crea:
 
 No uses **Authentication → Users → Generate link** con esta app: el flujo usa PKCE y ese enlace no tiene el verificador del navegador, así que el callback falla con "El enlace no se pudo validar".
 
-El login de la interfaz usa **magic link**. En desarrollo puedes mostrar además un formulario de contraseña; ver 5.3.1.
+El login de la interfaz usa **magic link** y también permite entrar con **correo y contraseña**; ver 5.3.1.
 
-#### 5.3.1 Login por contraseña (solo desarrollo)
+#### 5.3.1 Login por contraseña
 
-El formulario de contraseña está detrás de un doble candado: la variable `DEV_PASSWORD_LOGIN` y el modo `dev` de SvelteKit. Un build de producción **no** lo muestra aunque la variable llegue a `true`.
+El formulario de contraseña está activado por defecto en todos los entornos. Para ocultarlo en un despliegue concreto, define `PASSWORD_LOGIN=false`.
 
-1. En `frontend/.env`, pon `DEV_PASSWORD_LOGIN=true` y reinicia Vite.
+1. En `frontend/.env` puedes dejar `PASSWORD_LOGIN=true` (o no definirla; el valor por defecto es activado).
 2. En **Authentication → Users**, crea el usuario con un correo real o selecciona uno existente. Usa **Reset password** / **Update password** para asignarle una contraseña y confirma el correo (`email_confirmed_at`).
-3. Abre `/login`; debajo del formulario de correo aparece **Usar contraseña (solo desarrollo)**.
+3. Abre `/login`; debajo del formulario de correo aparece **Usar contraseña**.
 4. Si sale "Correo o contraseña incorrectos", revisa en este orden: el usuario existe, el correo está confirmado y la contraseña es la que acabas de asignar.
-5. En producción deja `DEV_PASSWORD_LOGIN=false`. No pongas la secret key de Supabase en el frontend.
+5. En producción, si quieres ocultar el acceso por contraseña, define `PASSWORD_LOGIN=false`. No pongas la secret key de Supabase en el frontend.
 
 El seed incluye `lead@flowdesk.local` y `practicante@flowdesk.local` con `FlowDesk123!`, pero Supabase puede rechazar dominios `.local` en flujos de correo. Para el login por contraseña, lo más seguro es usar correos reales creados desde el dashboard.
 
@@ -425,7 +425,7 @@ Abre <http://localhost:5173>, introduce tu email y revisa el buzón. Tras el cal
 - Las **tareas** se escriben solo por el backend C# desde la migración 0005; `authenticated` conserva únicamente `SELECT`.
 - La **secret key** (`sb_secret_...`, o `service_role` legacy) vive solo en el backend. Nunca en variables `PUBLIC_*`. La **publishable key** (`sb_publishable_...`) es pública por diseño y va en el navegador; no confiere privilegios por sí sola, RLS sigue mandando.
 - En proyectos nuevos el backend **no guarda JWT secret**: valida los access tokens contra el JWKS público. El `JWT secret` (HS256) solo se usa si activas explícitamente `Supabase__JwtMode=secret` como compatibilidad legacy.
-- El login es **magic link**. El formulario de contraseña solo existe en desarrollo y requiere `DEV_PASSWORD_LOGIN=true`; el código exige `dev`, así que un build de producción no lo muestra.
+- El login admite **magic link** y **correo/contraseña**. El formulario de contraseña está activado por defecto; se oculta con `PASSWORD_LOGIN=false`.
 - `feedback` es privado entre `from_id` y `to_id`; ni el lead ni el patrón pueden leerlo (política RLS explícita).
 - El rol `patron` no tiene acceso directo a `tasks` ni `reviews`; usa funciones `security definer` que devuelven solo columnas seguras (`patron_tasks`, `patron_reviews`).
 - Desactiva el registro público en Supabase.

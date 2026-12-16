@@ -1,13 +1,11 @@
-import { dev } from '$app/env';
-import { DEV_PASSWORD_LOGIN } from '$app/env/private';
+import { PASSWORD_LOGIN } from '$app/env/private';
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function passwordLoginEnabled(): boolean {
-	// Doble candado: la bandera y el modo dev. Un build de producción nunca lo habilita.
-	return dev && DEV_PASSWORD_LOGIN;
+	return PASSWORD_LOGIN;
 }
 
 export const load: PageServerLoad = async ({ locals, url }) => {

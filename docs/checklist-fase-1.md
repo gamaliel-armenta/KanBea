@@ -93,7 +93,7 @@ La fase se considera cerrada cuando los puntos 1–5 están verificados en un Su
 
 ## 8. Login por contraseña (solo desarrollo)
 
-- [ ] `frontend/.env` tiene `DEV_PASSWORD_LOGIN=true` y Vite se reinició.
+- [ ] `frontend/.env` tiene `PASSWORD_LOGIN=true` (o no la define) y Vite se reinició.
 - [ ] En Supabase Auth existe un usuario con correo confirmado y contraseña asignada.
 - [ ] `/login` muestra **Usar contraseña (solo desarrollo)**.
 - [ ] Login correcto redirige a `/board` y crea la cookie de sesión.

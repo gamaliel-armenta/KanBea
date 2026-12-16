@@ -29,10 +29,11 @@ export const variables = defineEnvVars({
 		description: 'URL base del backend .NET',
 		schema: required('PUBLIC_API_URL')
 	},
-	DEV_PASSWORD_LOGIN: {
+	PASSWORD_LOGIN: {
 		public: false,
 		static: false,
-		description: 'Solo desarrollo: habilita el formulario de login por contraseña.',
-		schema: (value) => value === 'true'
+		description:
+			'Habilita el formulario de login por contraseña. Activado por defecto; pon false para ocultarlo.',
+		schema: (value) => value !== 'false'
 	}
 });

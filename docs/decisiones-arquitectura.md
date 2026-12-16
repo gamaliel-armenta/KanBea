@@ -294,15 +294,15 @@ Checklist verificable: `docs/checklist-fase-1.md`. Criterios: crear/editar/mover
 5. Probar teclado: Tab, Enter, Escape y foco visible en diálogos.
 6. Confirmar que el practicante puede editar criterios pero no borrarlos (política de `task_criteria`).
 
-## 24. Login por contraseña solo en desarrollo
+## 24. Login por contraseña
 
-**Decisión:** mantener el magic link como login principal y añadir un formulario de email/contraseña visible únicamente cuando `DEV_PASSWORD_LOGIN=true` **y** SvelteKit está en modo `dev`.
+**Decisión:** mantener el magic link y añadir un formulario de email/contraseña disponible también en producción. El acceso por contraseña está activado por defecto y puede ocultarse con `PASSWORD_LOGIN=false`.
 
-**Por qué:** permite probar la app sin depender de un dominio verificado, Resend o del límite de correos de Supabase. El magic link sigue siendo el flujo de producción y no se debilita: el build de Cloudflare Workers no muestra el formulario.
+**Por qué:** el equipo necesita entrar sin depender de un dominio verificado, Resend o del límite de correos de Supabase, también en producción. El magic link sigue disponible y se mantiene el registro cerrado: solo cuentas ya creadas pueden iniciar sesión.
 
-**Implementación:** `src/env.ts` declara `DEV_PASSWORD_LOGIN` como variable privada y no estática; `src/routes/login/+page.server.ts` expone la acción nombrada `password` y valida con `locals.supabase.auth.signInWithPassword`. El doble candado `dev && DEV_PASSWORD_LOGIN` evita que un build de producción lo habilite por error.
+**Implementación:** `src/env.ts` declara `PASSWORD_LOGIN` como variable privada y no estática (por defecto `true`); `src/routes/login/+page.server.ts` expone la acción nombrada `password` y valida con `locals.supabase.auth.signInWithPassword`.
 
-**Riesgo/alternativa:** si se filtra una contraseña, el atacante sigue necesitando una cuenta válida y el proveedor Email habilitado; no hay registro público. Para producción, `DEV_PASSWORD_LOGIN=false` y, si se quiere, eliminar el formulario en una limpieza futura.
+**Riesgo/alternativa:** si se filtra una contraseña, el atacante sigue necesitando una cuenta válida; no hay registro público. Para ocultar el acceso por contraseña en un despliegue, define `PASSWORD_LOGIN=false`.
 
 **Seguridad operativa:** el 12/12/2026 se detectó que `.env.example` contenía la secret key y la contraseña real de la base. Se reemplazaron por placeholders, pero **ambas credenciales deben rotarse**; la contraseña de Postgres también apareció en un log de health antes de sanearlo.
 
