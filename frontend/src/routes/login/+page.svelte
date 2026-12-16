@@ -80,7 +80,7 @@
 			</h2>
 			<p class="mt-2 text-sm leading-relaxed text-base-content/70">
 				{showPassword
-					? 'Disponible solo en desarrollo. En producción se usa el enlace de un solo uso.'
+					? 'Entra con tu correo y la contraseña de tu cuenta. Si no la recuerdas, pide al lead que la restablezca.'
 					: 'Te enviamos un enlace de un solo uso. Sin contraseñas que recordar.'}
 			</p>
 
@@ -198,8 +198,8 @@
 			</div>
 
 			<p class="mt-8 text-xs leading-relaxed text-base-content/70">
-				El acceso está limitado a las cuentas del equipo. Si no tienes cuenta, pide que te inviten
-				desde Supabase.
+				El acceso está limitado a las cuentas del equipo. Si no tienes cuenta, pide al lead que te
+				cree una.
 			</p>
 		</section>
 	</div>
