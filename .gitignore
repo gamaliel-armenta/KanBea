@@ -32,3 +32,6 @@ Thumbs.db
 
 # Superdesign (temporal)
 .superdesign/tmp/
+
+# Temporales de extracción
+.tmp-elena-chats/
