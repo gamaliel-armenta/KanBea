@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
-const ROLES = ['desarrollador', 'practicante'] as const;
+const ROLES = ['desarrollador', 'practicante', 'lector'] as const;
 
 function friendlyError(raw: string): string {
 	if (raw.includes('Solo el lead')) return 'Solo el lead puede crear usuarios.';

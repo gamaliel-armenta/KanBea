@@ -122,6 +122,7 @@
 					<select name="role" class="select select-bordered select-sm w-full" bind:value={role}>
 						<option value="desarrollador">Desarrollador</option>
 						<option value="practicante">Practicante</option>
+						<option value="lector">Solo documentación (solo ve Documentación)</option>
 					</select>
 				</label>
 

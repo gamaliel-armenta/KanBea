@@ -21,7 +21,7 @@
 	} from 'phosphor-svelte';
 	import { session } from '#lib/stores/session.svelte';
 	import type { Role } from '#lib/types';
-	import { ROLE_LABELS } from '#lib/auth/roles';
+	import { ROLE_LABELS, isDocReader } from '#lib/auth/roles';
 
 	let {
 		profileName,
@@ -38,6 +38,9 @@
 		{ href: '/reviews', label: 'Revisiones', icon: GitPullRequestIcon, hint: 'Cola de revisiones por par con su checklist' },
 		{ href: '/docs', label: 'Documentación', icon: BooksIcon, hint: 'ADR, runbooks, charter y decisiones documentadas' }
 	];
+
+	const isReader = $derived(isDocReader(role));
+	const visiblePrimary = $derived(isReader ? primary.filter((item) => item.href === '/docs') : primary);
 
 	const project = [
 		{ href: '/project/requirements', label: 'Requisitos', icon: ListChecksIcon, hint: 'Historias de usuario y criterios de aceptación' },
@@ -159,9 +162,9 @@
 			</button>
 
 			<a
-				href="/board"
+				href={isReader ? '/docs' : '/board'}
 				class="flex items-center px-2 py-1 font-display text-lg tracking-tight text-primary-content"
-				aria-label="KanBea, ir al tablero"
+				aria-label={isReader ? 'KanBea, ir a documentación' : 'KanBea, ir al tablero'}
 			>
 				KanBea
 			</a>
@@ -169,7 +172,7 @@
 
 		<nav class="navbar-center hidden lg:flex" aria-label="Navegación principal">
 			<ul class="flex items-center gap-0.5">
-				{#each primary as item}
+				{#each visiblePrimary as item}
 					<li>
 						<a
 							href={item.href}
@@ -182,6 +185,7 @@
 					</li>
 				{/each}
 
+				{#if !isReader}
 				<li class="relative" data-menu-root>
 					<button
 						type="button"
@@ -272,6 +276,7 @@
 						Información
 					</a>
 				</li>
+				{/if}
 			</ul>
 		</nav>
 
@@ -345,7 +350,7 @@
 				Operación
 			</p>
 			<ul class="menu w-full gap-0.5 p-0">
-				{#each primary as item}
+				{#each visiblePrimary as item}
 					<li>
 						<a
 							href={item.href}
@@ -357,6 +362,7 @@
 						</a>
 					</li>
 				{/each}
+				{#if !isReader}
 				<li>
 					<a
 						href="/info"
@@ -367,8 +373,10 @@
 						Información
 					</a>
 				</li>
+				{/if}
 			</ul>
 
+			{#if !isReader}
 			<p class="px-2 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-base-content/70">
 				Proyecto
 			</p>
@@ -404,6 +412,7 @@
 					</li>
 				{/each}
 			</ul>
+			{/if}
 
 			<div class="mt-4 flex items-center gap-2 border-t border-base-200 px-2 pt-3">
 				<div class="min-w-0 flex-1">

@@ -12,6 +12,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.select('id, display_name, role')
 		.eq('id', locals.user.id)
 		.maybeSingle();
+	if (profile?.role === 'lector') {
+		redirect(303, '/docs');
+	}
 	return { profile: profile as Profile | null };
 };
 
@@ -31,8 +34,8 @@ export const actions: Actions = {
 			.eq('id', locals.user.id)
 			.maybeSingle();
 
-		if (profile?.role === 'patron') {
-			return fail(403, { error: 'El rol patrón solo puede leer documentación.' });
+		if (profile?.role === 'patron' || profile?.role === 'lector') {
+			return fail(403, { error: 'Tu rol solo puede leer documentación.' });
 		}
 		if (title.length < 3 || title.length > 200) {
 			return fail(400, { error: 'El título debe tener entre 3 y 200 caracteres.', title, type, status, body });

@@ -1,4 +1,4 @@
-export type Role = 'lead' | 'desarrollador' | 'practicante' | 'patron';
+export type Role = 'lead' | 'desarrollador' | 'practicante' | 'patron' | 'lector';
 
 export type TaskStatus = 'backlog' | 'ready' | 'in_progress' | 'blocked' | 'in_review' | 'done';
 export type BoardColumnId = TaskStatus | 'pending';
