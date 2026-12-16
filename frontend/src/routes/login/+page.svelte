@@ -112,12 +112,6 @@
 					</div>
 				{:else if showPassword}
 					<form method="POST" action="?/password" class="space-y-4">
-						<div
-							class="badge badge-warning badge-outline w-full justify-center gap-1 py-3 text-[11px] font-semibold uppercase tracking-[0.14em]"
-						>
-							Solo desarrollo
-						</div>
-
 						<label class="block w-full">
 							<span class="mb-1 block text-sm font-medium text-base-content/80">Correo</span>
 							<input
@@ -197,7 +191,7 @@
 							onclick={() => (showPassword = true)}
 							class="btn btn-outline btn-secondary w-full"
 						>
-							Usar contraseña (solo desarrollo)
+							Usar contraseña
 						</button>
 					{/if}
 				{/if}
