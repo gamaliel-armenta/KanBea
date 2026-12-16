@@ -10,7 +10,7 @@ Leyenda: `[x]` verificado en este equipo; `[ ]` pendiente de ejecutar contra un 
 - [x] Existe `backend/FlowDesk.Api/` con ASP.NET Core `net8.0`.
 - [x] Existen `supabase/migrations/` y `supabase/seed.sql`.
 - [x] Existen `docs/decisiones-arquitectura.md`, `docs/rls-policies.md` y este checklist.
-- [x] `.gitignore` excluye `node_modules/`, `.svelte-kit/`, `.cloudflare/`, `bin/`, `obj/`, `.env` y `.env.*` (salvo `.env.example`).
+- [x] `.gitignore` excluye `node_modules/`, `.svelte-kit/`, `.netlify/`, `bin/`, `obj/`, `.env` y `.env.*` (salvo `.env.example`).
 - [ ] El repositorio tiene remoto en GitHub y un primer commit (hoy es local, sin commits ni remoto).
 - [ ] El `package.json` y `package-lock.json` de la raíz (con `fluent-svelte`) no forman parte de FlowDesk; decidir si se eliminan o se mueven antes del primer commit.
 
@@ -44,7 +44,7 @@ Leyenda: `[x]` verificado en este equipo; `[ ]` pendiente de ejecutar contra un 
 ## 4. Frontend
 
 - [x] `npm run check` termina con 0 errores y 0 advertencias.
-- [x] `npm run build` termina correctamente y genera `.cloudflare/output/v1` (adapter-cloudflare 10).
+- [x] `npm run build` termina correctamente y genera `frontend/build/` y `frontend/.netlify/v1/` (adapter-netlify 7).
 - [ ] `npm run dev` arranca en `http://localhost:5173`.
 - [ ] `/` redirige a `/login` sin sesión.
 - [ ] El formulario de login envía el magic link y muestra el estado de éxito.
@@ -81,8 +81,8 @@ Leyenda: `[x]` verificado en este equipo; `[ ]` pendiente de ejecutar contra un 
 
 - [ ] Backend en Render con Docker, `Root Directory=backend/FlowDesk.Api`, health check `/health`.
 - [ ] Variables de Render configuradas; `ASPNETCORE_ENVIRONMENT=Production`.
-- [ ] Frontend en Cloudflare Workers Builds, `Root Directory=frontend`, `Build Command=npm run build`, `NODE_VERSION=22`.
-- [ ] Variables `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `PUBLIC_API_URL` en Cloudflare.
+- [ ] Frontend en Netlify, `Base directory=frontend`, `Build command=npm run build`, `Publish directory=build`, `NODE_VERSION=22`.
+- [ ] Variables `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `PUBLIC_API_URL` en Netlify.
 - [ ] `Site URL` y `Redirect URLs` de Supabase apuntan al dominio real (`/auth/callback`).
 - [ ] `Cors__AllowedOrigins__0` apunta al dominio real de Workers.
 - [ ] `/health` del backend despierta tras el cold start y responde 200.

@@ -2,7 +2,7 @@
 
 Aplicación web interna para un equipo de dos personas (lead + desarrollador). Reemplaza el tablero Kanban físico y añade revisiones por par, documentación, métricas de flujo, acuerdos y feedback privado con estructura SBI.
 
-**Costo objetivo:** $0/mes usando capas gratuitas (Supabase Free, Render Free, Cloudflare Pages Free).
+**Costo objetivo:** $0/mes usando capas gratuitas (Supabase Free, Render Free, Netlify Free).
 
 **Estado actual:** FASES 0–5 implementadas más los módulos de gobernanza del proyecto (requisitos/HU, riesgos/RSK y decisiones/DEC): fundación, Kanban, revisiones, documentación, métricas, acuerdos y feedback SBI. El 14/12/2026 el rol `practicante` se convirtió en `desarrollador` (se conserva el rol para compatibilidad), se retiraron reportes de avance e incidencias y la navegación pasó a una navbar primaria. KanBea usa tarjetas con `pending`, gestión de usuarios y roles de equipo solo para el lead, acuerdos dentro del tablero y una capa visual en tonos claros de azul con botones primarios. `svelte-check`, build de producción y `dotnet build` en 0 errores; las migraciones 0001–0013 se aplicaron a un Supabase real. La auditoría completa de RLS con los roles actuales, Realtime con dos usuarios y el despliegue quedan en el checklist manual.
 
@@ -14,15 +14,15 @@ Aplicación web interna para un equipo de dos personas (lead + desarrollador). R
 |---|---|---|
 | Frontend | SvelteKit + TypeScript + Tailwind CSS | SvelteKit 3.5.2 · Svelte 5.60.2 · TS 6.0.3 · Tailwind 4.3.5 |
 | UI | DaisyUI 5 sobre Tailwind 4 (tema `flowdesk`) | `daisyui@5.8.3` |
-| Adaptador frontend | `@sveltejs/adapter-cloudflare` | 8.0.4 (modo Pages) |
+| Adaptador frontend | `@sveltejs/adapter-netlify` | 7.1.1 |
 | Backend | ASP.NET Core Web API (C#) | `net8.0` |
 | Base de datos / Auth / Realtime | Supabase (Postgres + GoTrue + Realtime) | Free tier |
-| Despliegue frontend | Cloudflare Pages vía GitHub Actions | Free |
+| Despliegue frontend | Netlify (Git integration) | Free |
 | Despliegue backend | Render (Docker) | Free |
 
 > **Nota sobre SvelteKit 3:** ya no existe `svelte.config.js`; la configuración del adaptador y del compilador vive en `frontend/vite.config.ts`. No lo borres ni lo muevas. Los imports internos usan `#lib/*` (no `$lib`), y las variables públicas se declaran en `frontend/src/env.ts` y se leen desde `$app/env/public`.
 
-> **Cloudflare Pages:** el proyecto usa `@sveltejs/adapter-cloudflare@8.0.4` en modo Pages. `frontend/wrangler.toml` declara `pages_build_output_dir = ".svelte-kit/cloudflare"` y el build genera `_worker.js` + `_routes.json` en esa carpeta. El despliegue se automatiza con `.github/workflows/deploy-frontend-pages.yml` usando `wrangler pages deploy`.
+> **Netlify:** el frontend usa `@sveltejs/adapter-netlify@7.1.1`. El build genera `frontend/build/` (assets estáticos) y `.netlify/v1/functions/` (SSR). `netlify.toml` en la raíz ya fija `base = "frontend"`, `command = "npm run build"` y `publish = "build"`, así que solo hay que conectar el repo y configurar las variables `PUBLIC_*`.
 
 > **Nota sobre TypeScript:** se fijó 6.0.3 y no 7.0.2 porque `svelte-check@4.8.0` declara peer `^5 || ^6 || ^7.1`; 7.0.2 no cumple. Cuando salga 7.1 se puede subir.
 
@@ -33,7 +33,7 @@ Aplicación web interna para un equipo de dos personas (lead + desarrollador). R
 ```
 ┌──────────────────────────────┐
 │ Navegador                    │
-│ SvelteKit (Cloudflare Pages) │
+│ SvelteKit (Netlify)          │
 └───────────┬──────────────────┘
             │ supabase-js (CRUD simple, RLS)
             ▼
@@ -155,7 +155,7 @@ KanBea/
 
 | Herramienta | Versión mínima | Nota |
 |---|---|---|
-| Node.js | 20.19+ (recomendado 22 LTS) | En este equipo hay Node 26; funciona. El workflow de Cloudflare Pages construye con Node 22. |
+| Node.js | 20.19+ (recomendado 22 LTS) | En este equipo hay Node 26; funciona. Netlify construye con Node 22 (`netlify.toml`). |
 | npm | 10+ | |
 | .NET SDK | 8.0 | En este equipo hay SDK 10.0.300; el proyecto apunta a `net8.0` con `RollForward=LatestMajor`. |
 | Supabase | Cuenta free | |
@@ -189,7 +189,7 @@ KanBea/
 | Contraseña de la base | Se define al crear el proyecto; se resetea en **Project Settings → Database → Reset database password** | No es la `secret key` ni el JWT secret |
 | `JwtMode` | No sale de Supabase | Para proyectos nuevos: `jwks`; legacy HS256: `secret` |
 | JWKS URL | Se deriva: `https://<ref>.supabase.co/auth/v1/.well-known/jwks.json` | Verifícala en **Project Settings → JWT Keys** |
-| `Cors:AllowedOrigins:0` | No sale de Supabase | Local: `http://localhost:5173`; producción: dominio de Cloudflare Pages |
+| `Cors:AllowedOrigins:0` | No sale de Supabase | Local: `http://localhost:5173`; producción: dominio de Netlify |
 | `PUBLIC_API_URL` | No sale de Supabase | Local: `http://localhost:5080`; producción: URL de Render |
 | `Site URL` / `Redirect URLs` | **Authentication → URL Configuration** | Local: `http://localhost:5173` y `/auth/callback` |
 | Emails del seed | `supabase/seed.sql` | Para magic link usa el formulario de la app, no **Generate link** (PKCE) |
@@ -333,8 +333,8 @@ Abre <http://localhost:5173>, introduce tu email y revisa el buzón. Tras el cal
 1. En **Project Settings → API Keys** confirma que el proyecto tiene **publishable key** (`sb_publishable_...`) y **secret key** (`sb_secret_...`); en **JWT Keys**, una **signing key asimétrica** (RS256/ES256). Copia solo la publishable al frontend.
 2. Para un proyecto nuevo, pega el contenido de `supabase/setup.sql` en el **SQL Editor** (consolida las 13 migraciones en orden) y ejecútalo una sola vez. Alternativa: aplica `supabase/migrations/*.sql` en orden o usa `supabase db push`. El seed de usuarios demo es aparte y no debe usarse en producción.
 3. En **Authentication → URL Configuration** añade:
-- `Site URL`: `https://kanbea.pages.dev` (o tu dominio propio)
-- `Redirect URLs`: `https://kanbea.pages.dev/auth/callback`
+- `Site URL`: `https://kanbea.netlify.app` (o tu dominio propio)
+- `Redirect URLs`: `https://kanbea.netlify.app/auth/callback`
 4. Desactiva el registro público.
 5. Verifica que RLS está activo en todas las tablas: `docs/rls-policies.md`.
 
@@ -354,7 +354,7 @@ Abre <http://localhost:5173>, introduce tu email y revisa el buzón. Tras el cal
 | `Supabase__Url` | `https://TU_REF.supabase.co` |
 | `Supabase__JwtMode` | `jwks` |
 | `Supabase__JwksUrl` | opcional; por defecto se deriva de `Supabase__Url` |
-| `Cors__AllowedOrigins__0` | `https://kanbea.pages.dev` |
+| `Cors__AllowedOrigins__0` | `https://kanbea.netlify.app` |
 | `Cron__Secret` | secreto aleatorio (FASE 2) |
 | `Email__ResendApiKey` | vacío por ahora (FASE 2) |
 
@@ -363,34 +363,40 @@ Abre <http://localhost:5173>, introduce tu email y revisa el buzón. Tras el cal
 7. El contenedor escucha en `$PORT` (Render) o en `8080` por defecto. No fijes el puerto a mano.
 8. **Cold start:** el plan free duerme tras ~15 min de inactividad. La primera petición puede tardar 30–60 s. El frontend no bloquea la carga del tablero con el backend: `/api/me` se pide después del render y muestra un aviso si la API está despertando.
 
-### 6.3 Frontend en Cloudflare Pages (solo frontend, vía GitHub Actions)
+### 6.3 Frontend en Netlify (solo frontend, Git integration)
 
-> El frontend usa `@sveltejs/adapter-cloudflare@8.0.4` en modo Pages. `frontend/wrangler.toml` fija `pages_build_output_dir = ".svelte-kit/cloudflare"`. El build genera `_worker.js`, `_routes.json` y los assets en `frontend/.svelte-kit/cloudflare/`. **No** se despliega el backend; Render sigue encargándose de la API.
+> El frontend usa `@sveltejs/adapter-netlify@7.1.1`. El build genera los assets en `frontend/build/` y la función SSR en `frontend/.netlify/v1/functions/`. **No** se despliega el backend; Render sigue encargándose de la API. Netlify construye y publica desde GitHub en cada push; no necesitas GitHub Actions ni tokens de Cloudflare.
 
-1. En Cloudflare, crea el proyecto de Pages **una sola vez** (nombre `kanbea`):
-   - Opción dashboard: **Workers & Pages → Create → Pages → Direct Upload**, nombre `kanbea`, rama de producción `main`.
-   - Opción CLI: `cd frontend; npx wrangler pages project create kanbea --production-branch=main`.
-2. En GitHub, configura los secretos del repositorio (**Settings → Secrets and variables → Actions**):
+1. En Netlify entra a **Add new site → Import an existing project** y elige el repositorio de GitHub.
+2. Netlify lee el `netlify.toml` de la raíz. Si la interfaz pide confirmar los campos, deja:
 
-   | Secreto | Valor |
+   | Campo | Valor |
    |---|---|
-   | `CLOUDFLARE_API_TOKEN` | Token con permiso *Cloudflare Pages: Edit* |
-   | `CLOUDFLARE_ACCOUNT_ID` | ID de la cuenta de Cloudflare |
+   | Base directory | `frontend` |
+   | Build command | `npm run build` |
+   | Publish directory | `build` |
+   | Node | `22` |
+
+3. En **Site configuration → Environment variables** agrega solo las variables públicas:
+
+   | Variable | Valor |
+   |---|---|
    | `PUBLIC_SUPABASE_URL` | URL del proyecto Supabase |
    | `PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`) o anon key legacy |
    | `PUBLIC_API_URL` | URL pública del backend en Render, sin `/` final |
 
-   Los tres `PUBLIC_*` se pueden guardar como *Secrets* o como *Variables*; el workflow los lee de *Secrets*.
-3. El workflow [deploy-frontend-pages.yml](.github/workflows/deploy-frontend-pages.yml) se ejecuta en cada push a `main` que toque `frontend/**`, y también se puede lanzar a mano con **Run workflow**.
-4. Flujo del workflow: `npm ci` en `frontend` → `npm run check` → `npm run build` con las variables públicas → `wrangler pages deploy .svelte-kit/cloudflare --project-name=kanbea --branch=main`.
-5. En Supabase (**Authentication → URL Configuration**), añade:
-   - `Site URL`: `https://kanbea.pages.dev` (o tu dominio propio)
-   - `Redirect URLs`: `https://kanbea.pages.dev/auth/callback`
-6. En Render, añade `https://kanbea.pages.dev` a `Cors__AllowedOrigins__0` (usa un índice nuevo si ya hay otro origen) y reinicia el servicio.
-7. Deploy local (opcional, requiere `npx wrangler login`): `cd frontend; npm run deploy`. Para publicar un build previo: `npm run deploy:prebuilt`.
-8. Dominio propio (opcional): añádelo al proyecto de Pages en Cloudflare y actualiza Supabase, CORS y `PUBLIC_API_URL` si aplica.
+   No agregues `SUPABASE_SECRET_KEY`, contraseñas de Postgres ni tokens de Cloudflare. Las variables `PUBLIC_*` son de build: si cambias una, dispara un nuevo deploy.
+4. Haz deploy. Para el primer deploy, **Deploys → Trigger deploy → Deploy site**. Después, cada push a `main` que toque `frontend/**` se publica automáticamente.
+5. Copia el dominio que te asigne Netlify (por ejemplo `https://kanbea.netlify.app`) y úsalo en:
+   - Supabase → **Authentication → URL Configuration**:
+     - `Site URL`: `https://kanbea.netlify.app`
+     - `Redirect URLs`: `https://kanbea.netlify.app/auth/callback`
+   - Render → variable `Cors__AllowedOrigins__0`: agrega `https://kanbea.netlify.app` (usa un índice nuevo si ya hay otro origen) y reinicia el servicio.
+6. Dominio propio (opcional): **Domain management** en Netlify; luego actualiza Supabase, CORS y, si corresponde, `PUBLIC_API_URL`.
+7. Para probar el build localmente: `cd frontend; npm run build; npm run preview`.
 
-> **Nota de build:** el proyecto ya no usa `cf deploy` ni `cloudflare.config.ts`. El adaptador debe ser la rama 8.x (no 10.x) para conservar la salida de Pages; si se actualiza a una versión mayor, revisar primero la compatibilidad con `pages_build_output_dir`.
+> **Si el deploy falla por Node:** confirma `NODE_VERSION=22` en `netlify.toml` o en **Site configuration → Build & deploy → Environment**.
+> **Si las funciones SSR no aparecen:** verifica que la base sea `frontend`; el adaptador escribe las funciones en `.netlify/v1/functions` y Netlify las detecta automáticamente.
 
 ### 6.4 Verificación post-deploy
 
@@ -424,7 +430,7 @@ Abre <http://localhost:5173>, introduce tu email y revisa el buzón. Tras el cal
 - El rol `patron` no tiene acceso directo a `tasks` ni `reviews`; usa funciones `security definer` que devuelven solo columnas seguras (`patron_tasks`, `patron_reviews`).
 - Desactiva el registro público en Supabase.
 - Si se filtra una signing key, rota las claves en Supabase y espera a que el backend refresque el JWKS (máximo 10 min); para invalidar sesiones, rota también el refresh token. Si se filtra la secret key, rótala de inmediato: equivale a acceso total a la base.
-- HTTPS obligatorio en producción (Render y Cloudflare lo dan por defecto).
+- HTTPS obligatorio en producción (Render y Netlify lo dan por defecto).
 
 Las transiciones, el WIP, la evidencia y el motivo de bloqueo se validan en `TaskService`; el frontend no puede saltarlos porque `authenticated` ya no tiene `INSERT/UPDATE/DELETE` sobre `tasks`. Queda una dependencia: el backend usa la cadena de conexión Postgres con privilegios (usuario `postgres`/pooler), así que si esa credencial o la secret key se filtran, la protección desaparece. Se mitiga manteniéndolas solo en Render. Ver `docs/decisiones-arquitectura.md` §5 y §22.
 
@@ -436,7 +442,7 @@ Las transiciones, el WIP, la evidencia y el motivo de bloqueo se validan en `Tas
 # Frontend
 cd frontend
 npm run check        # svelte-check + TypeScript
-npm run build        # build de producción (adapter-cloudflare)
+npm run build        # build de producción (adapter-netlify)
 npm run dev
 
 # Backend
@@ -459,11 +465,11 @@ dotnet run
 | `WIP excedido` | El lead ya tiene 2 tareas en curso | Termina/revisa una antes de abrir otra; el límite está en `TaskService`. |
 | El seed falla en `auth.users` | Cambios en el esquema de Auth | Crea los usuarios desde el dashboard y ejecuta solo la parte de datos. |
 | Magic link no llega | Email `.local`, SMTP free limitado o dominio sin verificar | Usa un correo real y configura Resend como SMTP ([guía](docs/resend-setup.md)); no uses "Generate link" con PKCE. |
-| Build de Cloudflare falla por Node | Node antiguo | El workflow usa Node 22; si usas el panel, fija `NODE_VERSION=22`. |
+| Build de Netlify falla por Node | Node antiguo | Fija `NODE_VERSION=22` en `netlify.toml` o en las variables de entorno del sitio. |
 | `npm install` no instala `svelte-kit` | `NODE_ENV=production` u `omit=dev` | `npm install --include=dev`. |
-| El deploy falla buscando `.svelte-kit/cloudflare` | Falta `frontend/wrangler.toml` con `pages_build_output_dir` o se actualizó el adaptador a 10.x | Restaura `wrangler.toml` y mantén `@sveltejs/adapter-cloudflare` en 8.x; ejecuta `npm run build`. |
-| GitHub Actions falla con "Falta la variable PUBLIC_..." | Faltan secretos del repositorio | Configura los cinco secretos de la tabla de §6.3 y vuelve a ejecutar el workflow. |
-| El deploy de Pages pide proyecto | No existe `kanbea` en Cloudflare | Créalo con `npx wrangler pages project create kanbea --production-branch=main` o desde el dashboard. |
+| El deploy de Netlify falla con "Base directory not found" | Base directory incorrecta | Usa `frontend` (ya está en `netlify.toml`). |
+| El deploy de Netlify falla por variable faltante | Faltan `PUBLIC_*` | Configura las tres variables en **Site configuration → Environment variables** y redeploya. |
+| Netlify muestra 404 al recargar una ruta | Publish directory incorrecta o funciones no detectadas | Confirma `publish = "build"` y base `frontend`; el SSR vive en `.netlify/v1/functions`. |
 | Primera carga lenta | Render free dormido | Espera el cold start; el aviso de la UI permite reintentar. |
 
 ---
@@ -621,7 +627,7 @@ Las tarjetas muestran código, estado, prioridad, dueño y vínculo con la tarea
 ### 14.4 Verificación
 
 - `npm run check`: 0 errores, 17 warnings de estado local en formularios.
-- `npm run build`: correcto con adaptador Cloudflare.
+- `npm run build`: correcto con adaptador Netlify.
 - Migraciones 0009, 0010, 0011, 0012 y 0013 aplicadas a Supabase real.
 - Altas y bajas PostgREST probadas en las tablas de proyecto (201/204, filas de prueba limpiadas).
 - Alta de un requisito desde la UI probada y limpiada; navbar, tabs y modal revisados en 1600 px.

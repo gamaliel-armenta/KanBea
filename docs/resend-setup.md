@@ -75,9 +75,9 @@ En **Authentication → URL Configuration**:
 - **Site URL:** `http://localhost:5173` para desarrollo.
 - **Redirect URLs:** agrega `http://localhost:5173/auth/callback`.
 
-En producción cambia ambos por el dominio de Cloudflare Workers, por ejemplo
-`https://flowdesk.tu-subdominio.workers.dev` y
-`https://flowdesk.tu-subdominio.workers.dev/auth/callback`.
+En producción cambia ambos por el dominio de Netlify, por ejemplo
+`https://kanbea.netlify.app` y
+`https://kanbea.netlify.app/auth/callback`.
 
 No mezcles `localhost` y `127.0.0.1` en el mismo flujo: la cookie PKCE se guarda por host y
 el callback falla si el enlace se abre en otro origen.

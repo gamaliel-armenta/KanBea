@@ -32,7 +32,7 @@ Los checks marcados `[x]` se verificaron en local; la integración con Supabase 
 ## 3. Frontend
 
 - [ ] `npm run check` en 0 errores/0 warnings.
-- [ ] `npm run build` correcto con `adapter-cloudflare`.
+- [ ] `npm run build` correcto con `adapter-netlify`.
 - [ ] `.env` usa `PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`) y el login magic link funciona; el bundle no incluye `sb_secret_...`.
 - [ ] La aplicación carga con DaisyUI y el tema `flowdesk` (primario `#31081F`, secundario `#6B0F1A`).
 - [ ] El tablero muestra 7 columnas: Pendiente, Bandeja, Listo, En curso, Bloqueado, En revisión, Hecho.

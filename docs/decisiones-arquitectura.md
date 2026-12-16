@@ -241,7 +241,7 @@ El encargo pide "máximo 2 tareas `in_progress` por lead, 1 por practicante" (ha
 
 ## 18. Cloudflare Workers en lugar de Pages
 
-> **Actualización (2026-12-15):** esta decisión se revirtió a Cloudflare Pages para desplegar solo el frontend con GitHub Actions; ver §32.
+> **Actualización (2026-12-15):** esta decisión pasó por Cloudflare Pages (§32) y terminó en **Netlify**; ver §33.
 
 **Decisión:** desplegar el frontend como **Cloudflare Worker con Static Assets** usando `@sveltejs/adapter-cloudflare@10`.
 
@@ -403,3 +403,13 @@ Checklist verificable: `docs/checklist-fase-1.md`. Criterios: crear/editar/mover
 **Operación:** crear el proyecto `kanbea` en Pages (una vez), configurar secretos `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `PUBLIC_API_URL`, y ejecutar `wrangler pages deploy .svelte-kit/cloudflare --project-name=kanbea --branch=main`. Requiere añadir `https://kanbea.pages.dev` y `/auth/callback` en Supabase y `Cors__AllowedOrigins__0` en Render.
 
 **Verificación:** `npm run build` genera `.svelte-kit/cloudflare` con `_worker.js` y `_routes.json`; `npm run check` en 0 errores; el comando de `wrangler pages deploy` valida la configuración y solo falla sin credenciales reales (comprobado con token inválido).
+
+## 33. Frontend en Netlify (2026-12-15)
+
+**Decisión:** el frontend se despliega en **Netlify** con Git integration. Se usa `@sveltejs/adapter-netlify@7.1.1` y el `netlify.toml` de la raíz fija `base = "frontend"`, `command = "npm run build"`, `publish = "build"` y `NODE_VERSION = "22"`. Se retiraron `@sveltejs/adapter-cloudflare`, `wrangler`, `cf`, `frontend/wrangler.toml` y el workflow `.github/workflows/deploy-frontend-pages.yml`.
+
+**Por qué:** el intento de Pages con Git integration falló por el token de Cloudflare (`Authentication error [code: 10000]`) y el usuario eligió Netlify como alternativa más simple. Netlify construye desde GitHub sin secretos de deploy ni GitHub Actions; solo necesita las variables públicas de build.
+
+**Operación:** conectar el repo en Netlify (los campos se leen de `netlify.toml`), configurar `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `PUBLIC_API_URL`, y actualizar en Supabase `Site URL`/`Redirect URLs` y en Render `Cors__AllowedOrigins__0` con el dominio `*.netlify.app`.
+
+**Verificación:** `npm run check` 0 errores / 18 warnings; `npm run build` termina con `Using @sveltejs/adapter-netlify` y genera `frontend/build/` y `frontend/.netlify/v1/` (`config.json` y funciones SSR). El despliegue real queda pendiente de conectar el repositorio en Netlify.

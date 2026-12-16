@@ -4,6 +4,7 @@ frontend/.svelte-kit/
 frontend/build/
 frontend/.wrangler/
 frontend/.cloudflare/
+frontend/.netlify/
 frontend/.vercel/
 frontend/.netlify/
 

@@ -47,7 +47,7 @@ Fecha de referencia: 2026-12-14. Los puntos marcados se verificaron en local/Sup
 ## 5. Integración y calidad
 
 - [x] `npm run check`: 0 errores (14 warnings preexistentes de estado local).
-- [x] `npm run build`: correcto con `@sveltejs/adapter-cloudflare`.
+- [x] `npm run build`: correcto con `@sveltejs/adapter-netlify`.
 - [x] `dotnet build -c Release`: 0 errores, 0 advertencias.
 - [x] Altas/bajas PostgREST en las tablas de proyecto probadas con JWT real (201/204).
 - [x] Alta de requisito desde la UI probada y registro de prueba eliminado.

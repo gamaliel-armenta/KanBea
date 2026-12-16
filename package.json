@@ -4,11 +4,6 @@
   "scripts": {
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
-    "check": "npm --prefix frontend run check",
-    "deploy": "npm --prefix frontend run deploy",
-    "deploy:prebuilt": "npm --prefix frontend run deploy:prebuilt"
-  },
-  "devDependencies": {
-    "fluent-svelte": "^1.6.0"
+    "check": "npm --prefix frontend run check"
   }
 }

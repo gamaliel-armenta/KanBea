@@ -53,7 +53,7 @@ Marca cada punto solo cuando lo hayas comprobado con la app real. Los puntos `[x
 ## 6. Integración y calidad
 
 - [x] `npm run check` en 0 errores (14 warnings de `state_referenced_locally` preexistentes).
-- [x] `npm run build` correcto con `adapter-cloudflare`.
+- [x] `npm run build` correcto con `adapter-netlify`.
 - [x] `dotnet build -c Release` correcto.
 - [x] Capturas: `docs/screenshots/metricas.png`, `acuerdos.png`, `feedback.png`.
 - [ ] Probar con dos navegadores y dos usuarios a la vez (Realtime no aplica a métricas, pero sí al tablero).
@@ -65,4 +65,4 @@ Marca cada punto solo cuando lo hayas comprobado con la app real. Los puntos `[x
 - [ ] Emails de SLA de revisiones (Resend + cron externo).
 - [ ] Vista del patrón con una cuenta real.
 - [ ] Rotar credenciales que se expusieron durante el desarrollo.
-- [ ] Despliegue en Render + Cloudflare Workers.
+- [ ] Despliegue en Render + Netlify.
