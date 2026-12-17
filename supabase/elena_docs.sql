@@ -842,7 +842,238 @@ Estos documentos salieron de revisar los chats de los proyectos `elena` y `elena
 3. Se confirmaron los hechos actuales contra `elena-pipeline/README.md` y `elena-pipeline/docs/` (el estado de los chats puede quedar atrás de la última versión del código).
 4. Las decisiones que en los chats aparecen como concluidas se documentaron en los ADR; las reglas vigentes, en los módulos; y los errores recurrientes, en incidentes.
 
-> Nota: los archivos de extracción de chats viven en una carpeta temporal local que está en `.gitignore`; no se suben al repositorio. Lo que queda versionado en KanBea es la síntesis de arriba.$md$, 'active')
+> Nota: los archivos de extracción de chats viven en una carpeta temporal local que está en `.gitignore`; no se suben al repositorio. Lo que queda versionado en KanBea es la síntesis de arriba.$md$, 'active'),
+	('other', 'ELENA · Paradas automáticas: cómo se generan', $md$# Paradas automáticas: cómo se generan
+
+Las paradas automáticas se crean **solo cuando el sistema sugiere una ruta nueva**, con el comando `sugerir-rutas` (`src/elena/rutas_candidatas.py`). Después de eso no cambian solas.
+
+## Las seis etapas
+
+### 1. Partir el GPS en viajes
+
+Toma el GPS de cada unidad de los últimos 60 días y lo parte en viajes. Un viaje termina cuando pasa una de estas tres cosas:
+
+- La unidad se queda quieta 8 minutos o más en una base (casa del operador, patio o base).
+- La unidad se queda quieta 45 minutos o más en cualquier lugar.
+- El GPS deja de mandar datos más de 20 minutos.
+
+### 2. Juntar viajes parecidos
+
+Compara la forma de cada viaje con los demás. Si al menos 3 viajes hacen el mismo recorrido (con 150 m de tolerancia), forman una ruta. El viaje que más se parece a todos los demás da el trazo de la ruta.
+
+### 3. Buscar detenciones en cada viaje
+
+Dentro de cada viaje, una **detención** es un momento en que la unidad cumple las tres condiciones:
+
+- va a 3 km/h o menos,
+- se queda dentro de un círculo de 60 m,
+- durante 30 segundos o más.
+
+### 4. Ubicar cada detención sobre el trazo
+
+Cada detención se coloca sobre el trazo de la ruta. Se descarta en dos casos:
+
+- Si quedó a más de 60 m del trazo, a un lado de la calle.
+- Si está a menos de 150 m del inicio o del fin, porque esa es la terminal.
+
+### 5. Votación
+
+Junta las detenciones que caen en el mismo tramo de calle (a menos de 80 m una de otra). Ese grupo se vuelve **parada** solo si aparece en **la mitad o más de los viajes** de la ruta.
+
+- Ejemplo: la ruta tiene 20 viajes y en 12 la unidad se detuvo en el mismo lugar. Eso es 60 %, así que se vuelve parada.
+- Si se detuvo ahí solo en 8 viajes (40 %), no se vuelve parada.
+
+### 6. Ponerle nombre
+
+- Si la parada cae dentro de una geocerca activa, toma el nombre de la geocerca y queda ligada a ella. Así se ligaron Pascola y Waldos.
+- Si no, busca la calle o la colonia en el mapa y la nombra "Parada - Avenida Miguel Alemán". Si el nombre ya se usa en la ruta, le agrega un número ("… 2").
+- Las terminales se llaman "Inicio - …", "Fin - …" o "Terminal - …".
+
+## Radios de cada punto de control
+
+- Paradas intermedias: radio de 80 m.
+- Terminales: radio de 150 m.
+
+## Por qué muchas paradas automáticas no son paradas reales
+
+El algoritmo **no sabe por qué** se detuvo la unidad. Solo sabe que se detuvo 30 segundos o más en el mismo lugar en la mitad de los viajes. Por eso una parada automática puede ser:
+
+- una parada real de pasaje,
+- un semáforo donde siempre toca rojo,
+- un tope o un cruce donde siempre hay tráfico.
+
+Las paradas automáticas son lugares donde la unidad se detiene seguido, no lugares que alguien definió. Por eso tiene sentido ocultarlas del reporte si nadie las aprobó.
+
+## Criterio de visibilidad
+
+Una parada automática que nadie aprobó se oculta del reporte. La excepción son las paradas automáticas que caen dentro de una **geocerca hecha por una persona**: quedan ligadas a ella y sí se muestran.
+
+Por ejemplo, Pascola en la ruta 325: el sistema creó la parada, pero dentro de la geocerca Pascola que hizo una persona. Con la regla acordada esa parada sí se muestra, porque el lugar lo definió una persona y el sistema solo lo reconoció en la ruta.
+
+## Valores en el código
+
+- Periodo analizado: 60 días (`dias=60`).
+- Viajes mínimos para formar una ruta: 3 (`min_viajes=3`).
+- Tolerancia de forma entre viajes: 150 m (`TOLERANCIA_FORMA_M`).
+- Fin de viaje: 8 min en base (`PARADA_TERMINAL_MIN`), 45 min en cualquier lugar (`CORTE_LARGO_MIN`), 20 min sin GPS (`GAP_MAX_MIN`).
+- Detención: velocidad ≤ 3 km/h (`VELOCIDAD_PARADA_KMH`), radio 60 m (`RADIO_DETECCION_PARADA_M`), duración ≥ 30 s (`MIN_DURACION_PARADA_MIN`).
+- Descarte: más de 60 m del trazo (`MAX_LATERAL_PARADA_M`) o a menos de 150 m de un extremo (`RADIO_TERMINAL_M`).
+- Agrupación de detenciones: 80 m (`RADIO_PARADA_M`).
+- Soporte mínimo: 50 % de los viajes (`SOPORTE_PARADA`).
+- Radio del punto de control: 80 m en paradas intermedias y 150 m en terminales (`RADIO_PARADA_M`, `RADIO_TERMINAL_M`).
+
+## Referencias
+
+- `elena-pipeline/src/elena/rutas_candidatas.py` y el comando `elena-fuel sugerir-rutas` (`src/elena/cli_fuel.py`).
+- `ELENA · Geocercas inteligentes, rutas y puntos de control`.
+- `ELENA · Viajes`.
+- Chats de `elena` y `elena-pipeline` (diciembre 2026).$md$, 'active'),
+	('other', 'ELENA · Rutas en el inicio: chips y trazo en el mapa', $md$# Rutas en el inicio: chips y trazo en el mapa
+
+## Endpoint de chips por ruta
+
+- `GET /api/admin/rutas/chips` (commit `7670a92`): lista las rutas activas de la empresa de la sesión con sus unidades. Lo puede leer cualquier rol de la empresa (no exige administrador).
+- Alcance: la empresa sale del token. Solo quien gestiona todas las empresas puede pedir otra con `?idempresa=N`.
+- Cada ruta de la respuesta (`RutaChipDto`) trae `id`, `nombre`, `unidades` (idautobus asignados, sin repetir) y `geometria`: el trazo en GeoJSON (LineString), o `null` si no tiene. El trazo se añadió en `37b3e19`.
+- Solo devuelve rutas con `activo = true` y `estado = 'activa'`. No expone paradas ni datos de administración.
+
+## Chips en el Inicio
+
+- En el Inicio (`/`), los roles `usuario` y `admin` de empresa ven chips por ruta de su empresa; superadmin y administración interna siguen viendo chips por ciudad. (Commits frontend `6511d76` y `084e6dd`.)
+- Hay un chip por ruta activa y, si hay unidades visibles sin ruta asignada, también un chip `Sin ruta`. Cada chip cuenta solo las unidades visibles para la persona.
+- El listado llega de `src/lib/api/rutas.ts` → `listarRutasChips()`, que llama a `/rutas/chips`. Antes se usaba el listado de administración, que al rol `usuario` le respondía 403 y por eso los chips caían a ciudades.
+- El encabezado dice "Rutas de tu empresa" cuando hay chips de ruta; si no, usa el encabezado de zonas por ciudad ("Zonas de tu flota").
+
+## Trazo en el mapa de la flota
+
+- Al elegir un chip de ruta, el mapa de la flota pinta el trazo de esa ruta **debajo de las unidades**: una cinta blanca (9 px) con la línea violeta `#7C3AED` (5 px) encima, con el nombre de la ruta como tooltip.
+- El trazo va en su propia capa (`ruta-elegida`, z-index 350) para no tapar los marcadores; al elegirla, el mapa se encuadra al trazo.
+- El chip `Sin ruta` no pinta trazo, y una ruta sin geometría tampoco. (Commit frontend `020421f`: `GpsMap.svelte`, `dashboard.svelte.ts` y `+page.svelte`.)
+
+## Referencias
+
+- Backend: `admin/Admin.Api/Controllers/RutasController.cs`, `admin/Admin.Application/Rutas.cs` (`ChipsAsync`), `admin/Admin.Application/Dtos.cs` (`RutaChipDto`), `admin/Admin.Infrastructure/RutaRepository.cs` (`UnidadesDeRutasAsync`).
+- Frontend: `src/lib/api/rutas.ts`, `src/lib/control/dashboard.svelte.ts`, `src/routes/(app)/+page.svelte`, `src/lib/components/maps/GpsMap.svelte`.
+- Documentos relacionados: `ELENA · Geocercas inteligentes, rutas y puntos de control`, `ELENA · Frontend y estándares de interfaz`.$md$, 'active'),
+	('other', 'ELENA · Geocercas como puntos de control de las rutas', $md$# Geocercas como puntos de control de las rutas
+
+## Comando `ligar-geocercas-rutas`
+
+```powershell
+uv run elena-fuel ligar-geocercas-rutas
+uv run elena-fuel ligar-geocercas-rutas --empresa 1
+uv run elena-fuel ligar-geocercas-rutas --ruta 325 --aplicar
+```
+
+- Código: `src/elena/rutas_geocercas.py`; commit `6e2c828`.
+- Sin `--aplicar` solo muestra el plan: no escribe nada en la base.
+- Recorre las rutas activas que tienen trazo y les liga como puntos de control las geocercas **de su misma empresa** que están activas y que definió o aprobó una persona (`tipo = 'manual'` o con `revisado_por`).
+- Por cada ruta y geocerca en la que entra su trazo:
+  - Si la ruta ya tiene una parada ligada a esa geocerca, no la toca.
+  - Si hay una parada sin geocerca, o ligada a una geocerca de otra empresa, con su centro dentro de la geocerca, liga esa parada (toma el nombre de la geocerca) y no duplica el punto.
+  - Si no, agrega una parada nueva en el lugar que le toca a lo largo del trazo (la primera vez que entra) y recorre un lugar las paradas que siguen.
+- Para ubicar la entrada, el trazo se muestrea cada 10 m. El orden de las paradas se respeta con el avance sobre el trazo.
+- Una geocerca convertida en parada: el círculo usa su centro y su radio; el polígono usa el promedio de sus vértices y el radio máximo. El radio se limita a 20–5000 m.
+- Se corre a mano cuando se crean geocercas o rutas nuevas. Al cambiar las paradas cambia la firma de la ruta y el ciclo de 5 minutos recalcula `ruta_pasos`.
+- La documentación de ELENA (`docs/geocercas.md`) describe el mismo procedimiento.
+
+## Ley California en la Línea 10
+
+- Migración `202612161600_ruta_paradas_ley_california.sql`: deja la geocerca "Ley California" como punto de control de las cuatro rutas de la Línea 10. Cada empresa usa su geocerca:
+  - TRANSEI (5): geocerca 73 → rutas 325 "Línea 10 California" y 335 "Línea 10 Miguel Alemán".
+  - TROBSA (6): geocerca 110 → rutas 336 "Línea 10 California" y 327 "Línea 10 Miguel Alemán".
+- La parada se inserta en el orden que le toca a lo largo del trazo (km ~19–20 de un circuito de ~39 km). Es idempotente: si la ruta ya tiene una parada ligada a esa geocerca, no hace nada. Valida que la geocerca sea "Ley California" de la misma empresa y falla sin aplicar nada si la parada de referencia ya no existe.
+- Migración `202612171000_ruta_paradas_ley_california_orden.sql`: corrige el orden en las rutas 325 y 336. "Ley California" (km ~19.4) va **antes** de "Parada - Avenida Miguel Alemán 2" (km ~32); la migración intercambia las posiciones solo si siguen en ese orden; si no, no hace nada.
+
+## Referencias
+
+- `elena-pipeline/docs/geocercas.md`, `docs/viajes-como-funciona.md`.
+- `elena-pipeline/src/elena/cli_fuel.py` (comando `ligar-geocercas-rutas`), `src/elena/rutas_geocercas.py`, pruebas en `tests/test_rutas_geocercas.py`.
+- Migraciones: `sql/202612161600_ruta_paradas_ley_california.sql`, `sql/202612171000_ruta_paradas_ley_california_orden.sql`.
+- Documentos relacionados: `ELENA · Geocercas inteligentes, rutas y puntos de control`, `ELENA · Viajes`.$md$, 'active'),
+	('other', 'ELENA · Viajes: una unidad solo cuenta en rutas de su empresa', $md$# Viajes: una unidad solo cuenta en rutas de su empresa
+
+## Regla
+
+- Una unidad cuenta (viajes, pasos por puntos de control y rotación) **solo en las rutas de su misma empresa**, aunque esté asignada a una ruta de otra empresa. Si el mismo servicio existe en dos empresas (la Línea 10 en TRANSEI y en TROBSA), cada unidad usa las rutas de la suya. (Commit `0f9dca2`.)
+
+## Cambios de código
+
+- `src/elena/ruta_pasos.py`: `_leer_asignaciones` une `autobuses` con `b.idempresa = r.idempresa` al leer las asignaciones.
+- `src/elena/viajes.py`:
+  - `actualizar_rotacion` solo toma asignaciones de rutas de la empresa de la unidad.
+  - `_grupos_variantes` lee `idempresa` y llama a `grupos_de_variantes(notas, activas, empresas)`.
+  - `_ruta_previa` busca el último viaje claro de la unidad, dentro de sus rutas actuales y de los 7 días anteriores, para usarlo como ruta del día mientras el día actual todavía no tenga viajes claros.
+- `src/elena/viajes_modelos.py`: `grupos_de_variantes(notas, activas, empresas=None)` ahora:
+  - incluye las copias de una ruta (`nota_revision.duplicada_de`) en el grupo de su original;
+  - parte cada grupo por empresa. Sin `empresas` devuelve el grupo completo (compatibilidad).
+- Migración `202612171100_ruta_unidades_misma_empresa.sql`: borra las asignaciones automáticas (`origen = 'historica'`) de unidades a rutas de otra empresa; las asignaciones manuales no se tocan. Es idempotente.
+
+## Viaje claro y viaje dudoso
+
+- Un viaje **claro** gana por 5 puntos o más (`MARGEN_RUTA_PCT`) y ya recorrió el 50 % o más de la ruta (`avance_min_pct`).
+- Un viaje es **dudoso** si su ruta ganó por menos de 5 puntos, o si todavía no recorre el 50 % de la ruta: al inicio de la vuelta solo ha pasado por la parte que comparten las variantes (en la Línea 10, los primeros ~8 km).
+- Un viaje dudoso toma la ruta que la unidad hizo ese día (la de la mayoría de sus viajes claros) y queda marcado como "ruta del día". Si ese día aún no tiene viajes claros (la primera vuelta), toma la ruta de su último viaje claro de los 7 días anteriores.
+- Ejemplos de rotación actual: TRANSEI rota entre la 325 (California) y la 335 (Miguel Alemán); TROBSA entre la 336 (California) y la 327 (Miguel Alemán).
+- Pruebas nuevas en `tests/test_viajes_modelos.py`: variantes con copias partidas por empresa e inicio de vuelta con ruta previa.
+
+## Referencias
+
+- `elena-pipeline/docs/viajes-como-funciona.md` (sección 3.4).
+- `elena-pipeline/src/elena/viajes.py`, `src/elena/viajes_modelos.py`, `src/elena/ruta_pasos.py`.
+- Migración `sql/202612171100_ruta_unidades_misma_empresa.sql`.
+- Documentos relacionados: `ELENA · Viajes, cumplimiento y modelos de recorrido`, `ELENA · Geocercas inteligentes, rutas y puntos de control`.$md$, 'active'),
+	('other', 'ELENA · Notificaciones: BuilderBot sin respuesta no se reintenta', $md$# Notificaciones: BuilderBot sin respuesta no se reintenta
+
+## Qué cambió
+
+- En `src/elena/notificaciones.py`, `enviar_whatsapp` distingue ahora dos fallos (commit `b818747`):
+  - Error de conexión antes de mandar (`URLError`): se lanza `NotificacionError` y el envío se reintenta en otro ciclo.
+  - Timeout esperando la respuesta (`TimeoutError` sin envolver): se lanza `EnvioIncierto` (subclase de `NotificacionError`). El POST ya salió y BuilderBot no respondió a tiempo: el mensaje casi seguro se entregó, y reintentarlo lo duplica.
+- En `enviar_pendientes`, al recibir `EnvioIncierto`:
+  - La fila de `notif_envios` queda con `estado = 'enviado'`, `enviado_en = now()`, `intentos = intentos + 1` y `ultimo_error = 'sin confirmar: <error>'` (máximo 500 caracteres).
+  - Cuenta como enviado y se registra un aviso en el log; no se reintenta.
+- Motivo: el 2026-12-16 el aviso de la unidad 08 en Pascola llegó 3 veces por los reintentos ante un BuilderBot lento.
+- Prueba nueva: `test_timeout_esperando_respuesta_no_se_reintenta` (un servidor que acepta el POST y nunca contesta → `EnvioIncierto`; nadie escuchando → `NotificacionError` reintentable; la cola queda con estado `enviado`).
+
+## Diagnóstico
+
+- Un envío marcado como `enviado` con `ultimo_error` que empieza con "sin confirmar:" significa que no hubo confirmación de BuilderBot; no se reintentó a propósito para evitar duplicados.
+- Si en ese caso el mensaje no llegó, la revisión es manual: no hay reintento automático.
+
+## Referencias
+
+- `elena-pipeline/src/elena/notificaciones.py`, `tests/test_notificaciones.py`.
+- `elena-pipeline/docs/notificaciones-arquitectura.md`.
+- Documento relacionado: `ELENA · Notificaciones y WhatsApp`.$md$, 'active'),
+	('other', 'ELENA · Pasos por puntos de control sin duplicados entre variantes', $md$# Pasos por puntos de control sin duplicados entre variantes
+
+## El problema
+
+- La tabla `ruta_pasos` guarda, por cada ruta y cada unidad asignada a ella, toda visita a una parada de esa ruta, **sin mirar qué ruta iba haciendo la unidad**.
+- Una unidad que rota entre dos variantes (Línea 10 California y Línea 10 Miguel Alemán) está asignada a las dos. Las paradas que comparten (Miravalle, Puente Villa Bonita, …) quedaban **dos veces** en el reporte: una por cada variante.
+
+## La solución: vista `ruta_pasos_reporte`
+
+- Migración `202612171200_ruta_pasos_reporte.sql` (commit `aee5463`): crea la vista `public.ruta_pasos_reporte` sobre `ruta_pasos`. Solo crea la vista; es idempotente.
+- La vista deja cada paso en la ruta que la unidad iba haciendo, según los viajes (motor v2):
+  1. **Dentro de un viaje**: el paso aparece solo en la ruta de ese viaje.
+  2. **Fuera de todo viaje** (traslado a la terminal, regreso a la base): aparece en la ruta del día de la unidad, la de más km en servicio ese día (hora de Hermosillo).
+  3. **Sin ningún viaje ese día**: no hay con qué decidir y se deja en todas sus rutas.
+- Se calcula al consultar: si la ruta de un viaje cambia (por ejemplo, un viaje en curso dudoso que se vuelve claro), el reporte cambia con él. `ruta_pasos` no cambia.
+- Referencias de tiempo: un viaje cubre un paso si `inicio ≤ entrada` y `inicio > entrada − 12 h`; un viaje en curso cuenta hasta `now()`.
+- Requisitos: migraciones `202612101200` (`ruta_pasos`) y `202612141600` (viajes v2).
+
+## Uso en el API
+
+- Las consultas de `RutaRepository.cs` leen `public.ruta_pasos_reporte` en lugar de `public.ruta_pasos` para el listado de pasos, los tiempos entre pasos, el resumen por parada y las estadísticas de permanencia.
+- El comentario de `PasoDto` quedó actualizado: los pasos vienen de la vista y cada uno aparece solo en la ruta del viaje en que ocurrió.
+
+## Referencias
+
+- `elena-pipeline/sql/202612171200_ruta_pasos_reporte.sql`.
+- `elena-pipeline/admin/Admin.Infrastructure/RutaRepository.cs`, `admin/Admin.Application/Dtos.cs`.
+- Documentos relacionados: `ELENA · Viajes: una unidad solo cuenta en rutas de su empresa`, `ELENA · Geocercas como puntos de control de las rutas`.$md$, 'active')
 ) as v(type, title, body_md, status)
 where not exists (
 	select 1 from public.documents d where d.title = v.title
