@@ -60,10 +60,10 @@
 	--color-base-300: #29425e;
 	--color-base-content: #e7eef7;
 
-	--color-primary: #ff8fb3;
-	--color-primary-content: #2e0417;
-	--color-secondary: #5b8def;
-	--color-secondary-content: #f4f1ff;
+	--color-primary: #003d5b;
+	--color-primary-content: #f4f9ff;
+	--color-secondary: #ffe1a8;
+	--color-secondary-content: #1b2234;
 	--color-accent: #ffbe0b;
 	--color-accent-content: #1b2234;
 
@@ -668,4 +668,67 @@ dialog.modal .modal-box .modal-actions {
 	border: 1px solid var(--color-base-300);
 	border-radius: 0.25rem;
 	background: var(--color-base-100);
+}
+
+/* ============================================================
+ * Modo oscuro: acentos legibles y superficies propias.
+ * El primary es azul profundo; para texto y bordes sobre fondos
+ * oscuros usamos una variante clara que conserva la armonía.
+ * ============================================================ */
+[data-theme='flowdesk-dark'] .atlas-hero {
+	border-color: #2b4d66;
+	background: linear-gradient(135deg, #071c2e 0%, #123a55 100%);
+}
+
+[data-theme='flowdesk-dark'] .atlas-hero .btn-ghost {
+	border-color: color-mix(in oklab, #ffe1a8 30%, transparent) !important;
+	color: #ffe1a8 !important;
+}
+
+[data-theme='flowdesk-dark'] .atlas-hero .btn-ghost:hover {
+	background: color-mix(in oklab, #ffe1a8 12%, transparent);
+}
+
+[data-theme='flowdesk-dark'] .atlas-hero .badge {
+	border-color: #2b4d66;
+	background: #0d1b2a;
+	color: #e7eef7;
+}
+
+[data-theme='flowdesk-dark'] [class*='text-primary']:not([class*='text-primary-content']) {
+	color: #8fc4e2;
+}
+
+[data-theme='flowdesk-dark'] [class*='bg-primary/']:not([class*='bg-primary-content']) {
+	background-color: color-mix(in oklab, #8fc4e2 14%, transparent);
+}
+
+[data-theme='flowdesk-dark'] [class*='border-primary']:not([class*='border-primary-content']) {
+	border-color: #4f88a8;
+}
+
+[data-theme='flowdesk-dark'] .btn-primary {
+	border-color: #5b98b8;
+}
+
+[data-theme='flowdesk-dark'] .bg-primary-content.text-primary {
+	color: #003d5b;
+}
+
+[data-theme='flowdesk-dark'] :focus-visible {
+	outline-color: #8fc4e2;
+}
+
+[data-theme='flowdesk-dark'] .prose-flow h1,
+[data-theme='flowdesk-dark'] .prose-flow h2,
+[data-theme='flowdesk-dark'] .prose-flow h3 {
+	color: #ffe1a8;
+}
+
+[data-theme='flowdesk-dark'] .prose-flow a {
+	color: #8fc4e2;
+}
+
+[data-theme='flowdesk-dark'] .card-lift:hover {
+	border-color: #4f88a8;
 }
